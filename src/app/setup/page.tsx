@@ -2,5 +2,12 @@ import { redirect } from 'next/navigation';
 import { getProfile } from '@/lib/auth/server';
 import { signOut } from '@/app/auth/actions';
 import { Button } from '@/components/ui/Button';
+import { GuidedSetup } from '@/components/sira/GuidedSetup';
+import { voicePilotEnabled } from '@/lib/sira/config';
 export const dynamic='force-dynamic';
-export default async function Page({searchParams}:{searchParams:Promise<{error?:string}>}){const query=await searchParams;const result=await getProfile();if(!result)redirect('/auth');if(result.profile?.onboarding_completed)redirect(query.error==='signout'?'/home?error=signout':'/home');return <main className="z-auth z-auth--m3"><div className="z-verified-icon" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6"/></svg></div><header className="z-auth-heading"><h1 className="z-heading">{result.profileError?'Account verified.':`Welcome${result.profile?.display_name?`, ${result.profile.display_name}`:''}.`}</h1><p className="z-helper">{result.profileError?'Your profile could not be loaded. Check the database migration and try again.':'Your account is verified. Sira’s conversational setup will be connected in the next development phase.'}</p></header>{query.error==='signout'&&<p className="z-error" role="alert">Sign-out failed. Try again.</p>}<p className="z-config-note">Account verified. Cooking preferences and voice setup will be available in the next phase.</p><form className="z-auth-footer" action={signOut}><Button variant="secondary" type="submit">Sign out</Button></form></main>}
+export default async function Page(){
+ const result=await getProfile();if(!result)redirect('/auth');
+ if(result.profile?.onboarding_completed)redirect('/home');
+ if(result.profileError)return <main className="z-auth z-auth--m3"><header className="z-auth-heading"><h1 className="z-heading">Account verified.</h1><p className="z-helper">Your profile could not be loaded. Try refreshing or sign in again.</p></header><form action={signOut}><Button variant="secondary" type="submit">Sign out</Button></form></main>;
+ return <GuidedSetup name={(result.profile?.display_name??'').trim().split(/\s+/)[0]||''} liveEnabled={voicePilotEnabled(result.user.id)}/>;
+}

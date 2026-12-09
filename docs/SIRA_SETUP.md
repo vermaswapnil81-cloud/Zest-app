@@ -1,0 +1,23 @@
+# Sira Phase 03 / Phase 04 foundation
+
+The guided setup is deterministic, not a simulated LLM. It asks for cooking experience, diet, exclusions, allergy status and language. Confirming saves validated preferences and marks the signed-in profile complete in a single database transaction. No raw audio or transcript is stored by Zest. Unconfirmed answers are held in memory and lost on refresh; resumable drafts are a follow-up. The home is a development entry point, not the completed recipe app.
+
+## Guided voice
+Browser microphone permission is requested only on the Enable microphone button. The temporary permission stream is closed immediately. Read-aloud uses browser speech synthesis. Tap to speak uses browser speech recognition when available; recognition services may send audio to a browser vendor. Review the recognised words and confirm the selected answer before advancing. Touch works without any voice permissions. English/Hindi/Hinglish spoken prompts are included; complete localized UI and browser compatibility tests are pending. The CSS orb is interim artwork, not the original Figma asset.
+
+## Private realtime AI pilot
+The optional WebRTC pilot uses the unified OpenAI Realtime calls endpoint; API key stays server-side and authenticated user UUID must be in the server-side test allowlist. It has voice, text-input, mute, interrupt, disconnect, a client-side five-minute limit and visibility cleanup. It intentionally has no app-state tools and cannot save preferences. Provider integration is untested until credentials are configured. Before public rollout, add durable per-user session quotas, server-side termination/cost controls, moderation, provider privacy review, and tests. Do not expose this paid endpoint broadly.
+Set production variables in Vercel, never in GitHub:
+- SIRA_REALTIME_ENABLED=true
+- OPENAI_API_KEY (sensitive server-only project key; API charges separate from ChatGPT)
+- SIRA_TEST_USER_IDS (comma-separated test user UUIDs from Supabase Auth)
+- SIRA_REALTIME_MODEL (optional supported realtime model; default gpt-realtime-mini)
+Only activate after the owner approves provider costs and sets spend controls. The browser cap is not a security or billing boundary. No API calls are made by default. 
+References: https://developers.openai.com/api/docs/guides/realtime-webrtc ; https://developers.openai.com/api/docs/guides/realtime
+
+## Verification checklist
+- Confirm production build and sign-in still work.
+- Allow/deny microphone on Android, iOS, desktop; confirm tracks stop on navigation and text path works.
+- Test unsupported recognition, silence, correction, read-aloud interruption and disabled audio.
+- Verify preference confirmation, unknown vs none, DB constraints, owner isolation, repeat completion and home routing.
+- Activate private AI pilot only after spending approval; test live mic, typed input, reconnect, interruption and timing. No AI-led preference tool calls yet.

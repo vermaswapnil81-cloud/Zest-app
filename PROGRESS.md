@@ -43,3 +43,10 @@ Phase 02: Splash, sign-in, sign-up, real email OTP and Google OAuth, Supabase da
 - Added scoped authentication theme, outlined fields, accessible focus, supporting text, error containers, Google button styling, responsive desktop card and mobile layout.
 - Preserved existing Supabase server actions, OAuth callback, middleware and database security policies.
 - Google OAuth and profile provisioning previously verified live; OTP and post-refinement physical-device tests still pending.
+
+## Phase 03 / Phase 04 foundation
+- Guided microphone permission, browser speech synthesis and optional speech recognition, touch/text fallback, state feedback and provisional orb.
+- Authenticated, disabled-by-default private OpenAI WebRTC pilot with server-side credentials and test allowlist. No live provider verification yet.
+- Guided conversational preference setup and readback; transactional confirmed preference storage with RLS, redirect to development home.
+- The guided flow is deterministic; model-driven onboarding, resumable drafts, complete localization, actual Figma orb, production voice quotas and device tests remain pending.
+- Existing Google authentication preserved; previous UI-refinement Vercel build passed.
