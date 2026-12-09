@@ -1,0 +1,6 @@
+import { redirect } from 'next/navigation';
+import { getProfile } from '@/lib/auth/server';
+import { signOut } from '@/app/auth/actions';
+import { Button } from '@/components/ui/Button';
+export const dynamic='force-dynamic';
+export default async function Page({searchParams}:{searchParams:Promise<{error?:string}>}){const query=await searchParams;const result=await getProfile();if(!result)redirect('/auth');if(result.profile?.onboarding_completed)redirect(query.error==='signout'?'/home?error=signout':'/home');return <main className="z-auth"><header className="z-auth-heading"><h1 className="z-heading">{result.profileError?'Account verified.':`Welcome${result.profile?.display_name?`, ${result.profile.display_name}`:''}.`}</h1><p className="z-helper">{result.profileError?'Your profile could not be loaded. Check the database migration and try again.':'Your account is verified. Sira’s conversational setup will be connected in the next development phase.'}</p></header>{query.error==='signout'&&<p className="z-error" role="alert">Sign-out failed. Try again.</p>}<p className="z-config-note">Protected development checkpoint — not a completed onboarding experience.</p><form className="z-auth-footer" action={signOut}><Button variant="secondary" type="submit">Sign out</Button></form></main>}
