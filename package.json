@@ -10,7 +10,8 @@
     "test:foundation": "node scripts/check-foundation.mjs",
     "test:auth": "node scripts/check-auth.mjs",
     "test:voice-setup": "node scripts/check-voice-setup.mjs",
-    "test:wake-word": "node scripts/check-wake-word.mjs"
+    "test:wake-word": "node scripts/check-wake-word.mjs",
+    "test:home": "node scripts/check-home.mjs"
   },
   "engines": {
     "node": ">=20.9.0"

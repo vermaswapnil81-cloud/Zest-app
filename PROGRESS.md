@@ -59,3 +59,8 @@ Phase 02: Splash, sign-in, sign-up, real email OTP and Google OAuth, Supabase da
 ## Foreground Hey Sira wake-up
 - Standby resumes the current onboarding question after silence or spoken sleep; optional live AI session reconnects on wake phrase after idle/expiry.
 - Explicit pause/mute/end and hidden-page cleanup preserve microphone control. Browser recognition is not speaker authentication or an offline wake-word model. Physical-device verification and real AI activation pending.
+
+## Phase 05 — Figma-based personalized Home
+- Implemented responsive home layout based on Figma node 115:1316, four-tab navigation, time-based greeting, voice status, wake-up and command navigation, profile preferences, two starter recipes and conservative preference screening.
+- Material 3-inspired interaction states; no fake status bar or unverified nutrition/popularity claims.
+- Exact static asset download blocked by DNS, so original slots reserved, no pixel-parity claim. Live AI, full recipe discovery, planner, shopping and actual device tests pending.
