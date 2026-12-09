@@ -1,0 +1,45 @@
+/* Home only. Reference: Figma 115:1316, 412 × 917. Real device status bar is not simulated. */
+.z-home-exact {width:100%;max-width:412px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;border:0;background:var(--color-canvas);}
+.z-home-exact .z-home-content {padding:70px 16px 16px;gap:0;min-width:0;}
+.z-home-exact .z-home-header {min-height:47px;align-items:flex-start;}
+.z-home-exact .z-home-header .z-greeting {font:700 22px/26px var(--font-display);letter-spacing:normal;margin:0;}
+.z-home-exact .z-home-header p {font:500 16px/20px var(--font-display);margin:0;}
+.z-home-exact .z-home-profile {margin-top:3px;margin-right:19px;width:44px;height:44px;border:0;overflow:hidden;}
+.z-home-exact .z-home-profile img {width:44px;height:44px;border-radius:50%;object-fit:cover;}
+.z-home-exact[data-view=home] .z-home-hero {margin-top:42px;padding:0;gap:16px;}
+.z-home-exact .z-home-hero h2 {font:700 24px/29px var(--font-display);letter-spacing:normal;margin:0;}
+.z-home-exact .z-home-orb {width:140px;height:140px;position:relative;max-width:100%;border-radius:50%;}
+.z-home-exact .z-home-recommendation {margin-top:14px;gap:0;}
+.z-home-exact .z-home-panel h2 {font:700 16px/20px var(--font-display);}
+.z-home-exact .z-home-recipe {margin-top:14px;height:135px;min-height:135px;padding:14px;display:flex;align-items:center;overflow:visible;border-radius:16px;}
+.z-home-exact .z-home-recipe-copy {display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px!important;z-index:1;min-width:0;max-width:calc(100% - 10px);}
+.z-home-exact .z-home-recipe:has(.z-home-food-crop) .z-home-recipe-copy {max-width:55%;}
+.z-home-exact .z-home-recipe h3 {font:600 16px/20px var(--font-functional);}
+.z-home-exact .z-home-recipe p {font:400 14px/18px var(--font-functional);color:var(--color-ink);}
+.z-home-exact .z-home-cta {width:123px;height:31px;min-height:31px;padding:0 8px;line-height:31px;position:relative;}
+.z-home-exact .z-home-cta::after {content:'';position:absolute;inset:-7px 0;}
+.z-home-food-crop {position:absolute;top:-25px;right:-12px;width:178px;height:176px;overflow:hidden;pointer-events:none;}
+.z-home-food-crop img {position:absolute;width:177.07%;max-width:none;height:100%;left:-37.07%;top:0;}
+.z-home-pagination {display:flex;align-items:center;justify-content:center;gap:4px;height:28px;margin-top:0;}
+.z-home-pagination button {height:28px;min-width:18px;display:grid;place-items:center;border:0;background:transparent;padding:0;}
+.z-home-pagination button span {width:6px;height:6px;border-radius:99px;background:var(--color-ink);}
+.z-home-pagination button[aria-pressed=true] span {width:28px;background:var(--color-accent);}
+.z-home-pagination button[aria-pressed=true] {min-width:28px;}
+.z-home-exact[data-view=home] .z-home-suggestions {margin-top:32px;gap:14px;}
+.z-home-exact .z-home-suggestions h2 {font-weight:500;}
+.z-home-exact .z-home-suggestions .z-suggestion {min-height:43px;height:auto;padding:10px 12px;font:400 16px/21px var(--font-functional);}
+.z-home-exact .z-home-voice {margin-top:auto;padding-top:14px;gap:12px;}
+.z-home-exact .z-home-voice-row {grid-template-columns:50px minmax(0,1fr) 50px;min-height:50px;padding-right:14px;}
+.z-home-status-button {grid-column:2;min-height:44px;border:0;background:transparent;padding:0;color:inherit;display:grid;place-items:center;}
+.z-home-exact .z-home-voice-row .z-voice-status {font:500 16px/20px var(--font-functional);}
+.z-home-exact .z-home-mic {position:relative;width:50px;height:50px;display:grid;place-items:center;}
+.z-home-exact .z-home-mic img {max-width:none;width:auto;height:auto;position:absolute;pointer-events:none;}
+.z-home-exact .z-home-nav {width:100%;min-height:87px;display:flex;justify-content:space-between;align-items:flex-start;gap:4px;padding:8px 16px calc(16px + var(--safe-bottom));border-radius:16px 16px 0 0;background:var(--color-canvas);}
+.z-home-exact .z-home-nav button {flex:0 1 78px;min-width:0;min-height:60px;gap:4px;justify-content:flex-start;line-height:18px;padding:0;font:500 14px/18px var(--font-functional);}
+.z-home-exact .z-home-nav-indicator {width:100%;height:40px;}
+.z-home-exact[data-view=section] .z-home-panel {margin-top:24px;}
+.z-home-exact[data-view=section] .z-home-panel .z-home-panel {margin-top:4px;}
+.z-home-exact .z-home-empty {margin-top:14px;min-height:135px;display:grid;place-items:center;}
+@media(max-height:850px){.z-home-exact .z-home-content{padding-top:clamp(22px,calc(100dvh - 847px),70px);}.z-home-exact[data-view=home] .z-home-hero{margin-top:24px;}.z-home-exact[data-view=home] .z-home-suggestions{margin-top:20px;}}
+@media(max-width:359px){.z-home-exact .z-home-content{padding-inline:12px;}.z-home-exact .z-home-nav{padding-inline:8px;}.z-home-exact .z-home-nav button{font-size:11px;}.z-home-food-crop{width:140px;height:138px;top:0;right:-4px;}.z-home-exact .z-home-recipe:has(.z-home-food-crop) .z-home-recipe-copy{max-width:52%;}.z-home-exact .z-home-voice-row{padding-right:0;}}
+@media(max-height:650px){.z-home-exact[data-view=home] .z-home-hero{margin-top:18px;}.z-home-exact .z-home-orb,.z-home-exact .z-home-orb .sira-orb{width:112px;height:112px;}.z-home-exact .z-home-orb img{width:112px;height:112px;}}

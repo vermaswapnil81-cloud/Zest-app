@@ -68,3 +68,7 @@ Phase 02: Splash, sign-in, sign-up, real email OTP and Google OAuth, Supabase da
 ## Figma fidelity correction
 - Re-inspected final Figma signup, OTP, mic permission, conversation, confirmation, all-set and Home screenshots and design contexts. Restored full-screen cream surfaces and 16px page margins; auth input and button geometry, centered current prompt, latest reply bubble, spoken examples and bottom status controls follow the reference.
 - Existing authentication and voice state machine retained; no questionnaire controls added. Profile and safety/permission copy are functional additions. No fake status bar. Exact Figma image/vector export unavailable (curl DNS failure); existing functional waveform, text/dot navigation and account initial remain provisional, recipe card no longer shows an empty photo circle. Licensed typography remains pending. Pixel parity and real device visual validation not achieved.
+
+## Home-only Figma composition pass
+- Matched Figma 115:1316 geometry at 412 x 917 using responsive layout and retained voice routing. Removed default-screen extra links/transcript, moved controls into profile and accessible status action. Added functioning recipe pagination and per-asset local resolution.
+- Asset host DNS failure remains a hard blocker; original artwork and licensed typography must be provided to complete exact fidelity. No unverified nutrition or popularity data, no fake device status bar. Build and visual checks pending.
