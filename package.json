@@ -8,7 +8,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test:foundation": "node scripts/check-foundation.mjs",
-    "test:auth": "node scripts/check-auth.mjs"
+    "test:auth": "node scripts/check-auth.mjs",
+    "test:voice-setup": "node scripts/check-voice-setup.mjs"
   },
   "engines": {
     "node": ">=20.9.0"

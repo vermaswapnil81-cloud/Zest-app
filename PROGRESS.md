@@ -50,3 +50,8 @@ Phase 02: Splash, sign-in, sign-up, real email OTP and Google OAuth, Supabase da
 - Guided conversational preference setup and readback; transactional confirmed preference storage with RLS, redirect to development home.
 - The guided flow is deterministic; model-driven onboarding, resumable drafts, complete localization, actual Figma orb, production voice quotas and device tests remain pending.
 - Existing Google authentication preserved; previous UI-refinement Vercel build passed.
+
+## Voice-first setup revision
+- Replaced choice cards and Next/Confirm buttons with a sequential spoken dialogue: permission, language, cooking experience, diet, allergy status/details, exclusions, spoken readback and confirmation.
+- Automatic speech output then recognition, spoken corrections, repeat/restart, pause/resume, and text conversation only as accessibility fallback.
+- Deterministic recognizer intent mapping until real AI is activated; browser microphone and multilingual recognition require physical device testing. The separate AI pilot remains available on home, not in onboarding.
