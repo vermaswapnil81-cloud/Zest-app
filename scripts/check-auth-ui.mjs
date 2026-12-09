@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const splash=read('src/components/auth/Splash.tsx');
+assert.match(splash,/router\.replace\(destination\)/);
+assert.doesNotMatch(splash,/Continue|z-splash-skip/);
+assert.match(splash,/prefers-reduced-motion/);
+const form=read('src/components/auth/AuthForm.tsx');
+for(const token of ['requestCode','verifyCode','googleSignIn','one-time-code','z-google-button','aria-busy','z-auth--m3'])assert.ok(form.includes(token),token);
+assert.match(read('src/app/globals.css'),/auth-m3\.css/);
+assert.match(read('src/styles/auth-m3.css'),/\.z-auth--m3/);
+console.log('PASS: splash routing and scoped auth refinement wiring (static source checks only).');

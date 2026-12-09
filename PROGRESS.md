@@ -37,3 +37,9 @@ Phase 02: Splash, sign-in, sign-up, real email OTP and Google OAuth, Supabase da
 - Restore root configuration, arrange documentation under docs/ and assets under public/assets/, and preserve original index.html.
 - Standalone HTML design previews remain in the downloadable source archive; they are not required by Next.js.
 - Deployment, lockfile generation, dependency review and live integration verification remain pending.
+
+## Phase 02 UI refinement — Material 3 inspired
+- Removed the visible splash CTA; automatic session-aware routing and reduced-motion behavior retained.
+- Added scoped authentication theme, outlined fields, accessible focus, supporting text, error containers, Google button styling, responsive desktop card and mobile layout.
+- Preserved existing Supabase server actions, OAuth callback, middleware and database security policies.
+- Google OAuth and profile provisioning previously verified live; OTP and post-refinement physical-device tests still pending.
