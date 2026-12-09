@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+const read = path => readFileSync(new URL('../'+path,import.meta.url),'utf8');
+const tokens = read('src/styles/tokens.css');
+for (const [key,value] of Object.entries({'color-canvas':'#FDECD8','color-accent':'#FF8A36','color-ink':'#3A1B0B','space-page':'16px','space-common':'14px','text-heading':'24px','text-conversation':'18px','height-control':'59px','radius-button':'44px','radius-input':'16px','size-sira-orb':'140px'})) assert.ok(tokens.includes(`--${key}: ${value};`),key);
+const css=read('src/styles/components.css');
+assert.ok(css.includes('100dvh')); assert.ok(css.includes('prefers-reduced-motion')); assert.ok(css.includes(':focus-visible'));
+const page=read('src/app/design-system/page.tsx');
+assert.ok(page.includes('preview')); assert.ok(!page.includes('getUserMedia'));
+for(const f of ['Button.tsx','TextField.tsx']) assert.ok(existsSync(new URL('../src/components/ui/'+f,import.meta.url)));
+assert.ok(read('preview.html').includes(tokens));
+console.log('PASS: token values, preview parity, responsive/accessibility primitives, and phase boundaries.');

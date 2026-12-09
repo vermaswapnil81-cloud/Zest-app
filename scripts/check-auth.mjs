@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const actions=read('src/app/auth/actions.ts');
+assert.match(actions,/signInWithOtp/);assert.match(actions,/verifyOtp/);assert.match(actions,/signInWithOAuth/);assert.match(actions,/shouldCreateUser:mode==='signup'/);
+assert.match(actions,/type:'email'/);assert.match(actions,/auth\.signOut/);assert.match(actions,/redirectTo:`\$\{cfg.origin\}\/auth\/callback`/);
+assert.match(read('src/app/auth/callback/route.ts'),/exchangeCodeForSession/);
+assert.match(read('src/lib/auth/server.ts'),/auth\.getUser\(\)/);
+assert.match(read('src/lib/auth/server.ts'),/httpOnly:true/);
+for(const f of ['setup','home'])assert.match(read(`src/app/${f}/page.tsx`),/if\(!result\)redirect\('\/auth'\)/);
+const sql=read('supabase/migrations/202612080001_profiles.sql');
+assert.match(sql,/enable row level security/);assert.match(sql,/grant select on public.profiles to authenticated/);assert.match(sql,/auth.uid\(\)/);assert.match(sql,/onboarding_completed boolean not null default false/);
+for(const name of ['a','e','s','t','d','g','u'])assert.ok(existsSync(new URL(`../public/assets/logo-${name}.webp`,import.meta.url)));
+assert.ok(!JSON.stringify(read('.env.example')).includes('service_role'));
+console.log('PASS: auth source wiring, verified identity checks, profile RLS declarations, local logo files. Static checks only; no live security or provider verification.');
