@@ -60,3 +60,7 @@
 .sira-voice-bottom .sira-text-form {width:100%;}
 @media(min-width:600px) and (min-height:700px){.sira-voice-setup{min-height:min(730px,85dvh);}}
 @media(max-height:600px){.sira-voice-hero{padding-block:0;gap:6px;}.sira-voice-setup .sira-orb{width:90px;}.sira-dialogue{max-height:34dvh;}}
+
+.sira-wake-hint {margin:0;padding:14px 16px;border:1px solid var(--m3-outline-variant);border-radius:16px;text-align:center;background:#FFF8F0;color:var(--color-ink);font-size:14px;line-height:1.5;}
+.sira-orb[data-state=standby] .sira-orb-inner {background:#F2C9A4;box-shadow:0 0 0 8px #F8D9BB;animation:none;}
+.z-voice-status[data-state=standby]::before {background:#8A3D08;}

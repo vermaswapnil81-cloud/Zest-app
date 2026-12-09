@@ -55,3 +55,7 @@ Phase 02: Splash, sign-in, sign-up, real email OTP and Google OAuth, Supabase da
 - Replaced choice cards and Next/Confirm buttons with a sequential spoken dialogue: permission, language, cooking experience, diet, allergy status/details, exclusions, spoken readback and confirmation.
 - Automatic speech output then recognition, spoken corrections, repeat/restart, pause/resume, and text conversation only as accessibility fallback.
 - Deterministic recognizer intent mapping until real AI is activated; browser microphone and multilingual recognition require physical device testing. The separate AI pilot remains available on home, not in onboarding.
+
+## Foreground Hey Sira wake-up
+- Standby resumes the current onboarding question after silence or spoken sleep; optional live AI session reconnects on wake phrase after idle/expiry.
+- Explicit pause/mute/end and hidden-page cleanup preserve microphone control. Browser recognition is not speaker authentication or an offline wake-word model. Physical-device verification and real AI activation pending.
