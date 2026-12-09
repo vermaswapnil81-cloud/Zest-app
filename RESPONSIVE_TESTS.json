@@ -1,0 +1,110 @@
+[
+  {
+    "width": 280,
+    "height": 653,
+    "screens": 5,
+    "result": "PASS"
+  },
+  {
+    "width": 320,
+    "height": 568,
+    "screens": 5,
+    "result": "PASS"
+  },
+  {
+    "width": 360,
+    "height": 640,
+    "screens": 5,
+    "result": "PASS"
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "screens": 5,
+    "result": "PASS"
+  },
+  {
+    "width": 375,
+    "height": 812,
+    "screens": 5,
+    "result": "PASS"
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "screens": 5,
+    "result": "PASS"
+  },
+  {
+    "width": 393,
+    "height": 852,
+    "screens": 5,
+    "result": "PASS"
+  },
+  {
+    "width": 412,
+    "height": 917,
+    "screens": 5,
+    "result": "PASS"
+  },
+  {
+    "width": 414,
+    "height": 896,
+    "screens": 5,
+    "result": "PASS"
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "screens": 5,
+    "result": "PASS"
+  },
+  {
+    "width": 480,
+    "height": 960,
+    "screens": 5,
+    "result": "PASS"
+  },
+  {
+    "width": 540,
+    "height": 720,
+    "screens": 5,
+    "result": "PASS"
+  },
+  {
+    "width": 568,
+    "height": 320,
+    "screens": 5,
+    "result": "PASS"
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "screens": 5,
+    "result": "PASS"
+  },
+  {
+    "width": 932,
+    "height": 430,
+    "screens": 5,
+    "result": "PASS"
+  },
+  {
+    "width": 390,
+    "height": 400,
+    "screens": 5,
+    "result": "PASS"
+  },
+  {
+    "width": 320,
+    "height": 300,
+    "screens": 5,
+    "result": "PASS"
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "scenario": "simulated safe areas and 150% body text",
+    "result": "PASS"
+  }
+]
