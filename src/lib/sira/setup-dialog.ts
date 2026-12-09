@@ -21,7 +21,7 @@ export function prompt(d:Dialog):string{
 }
 const normalize=(s:string)=>s.toLowerCase().normalize('NFKC').replace(/[.,!?;:।]/g,' ').replace(/\s+/g,' ').trim();
 const uncertain=(s:string)=>/not sure|don.t know|unsure|unknown|पता नहीं|नहीं पता|pata nahi|maloom nahi/.test(s);
-const exactYes=(s:string)=>/^(yes( please| that.s correct| correct| confirm)?|that.s correct|correct|confirm|haan|han|ha|हाँ|हां|जी हाँ|sahi hai|yes save|save my preferences)$/.test(s);
+const exactYes=(s:string)=>/^(yes( please| that.s correct| that.s right| correct| confirm)?|that.s correct|correct|confirm|haan|han|ha|हाँ|हां|जी हाँ|sahi hai|yes save|save my preferences)$/.test(s);
 const exactNone=(s:string)=>/^(no|none|nothing|nope|no (known |food )?allergies|i (have no|don.t have (any )?) allergies|no allergies that i know of|नहीं|कोई नहीं|कोई एलर्जी नहीं|मुझे कोई एलर्जी नहीं है|koi nahi|koi allergy nahi|nahi|none at all|i eat everything|no ingredients)$/.test(s);
 export function advance(d:Dialog,raw:string):Turn{
  const input=raw.trim().slice(0,300),s=normalize(input),p=d.preferences;
@@ -48,7 +48,7 @@ export function advance(d:Dialog,raw:string):Turn{
   return l?next('experience',{language:l}):stay(clarify);
  }
  case 'experience':{
-  const matches=[uncertain(s)?'unknown':null,/\bbeginner\b|just start|new to cook|never cook|don.t know how to cook|शुरुआत|नया|नयी|naya/.test(s)?'beginner':null,/\bsometimes\b|occasionally|once in a while|few times|कभी कभी|कभी-कभी|kabhi kabhi/.test(s)?'occasional':null,/\bexperienced\b|\bconfident\b|cook every day|cook daily|अनुभवी|रोज़|रोज/.test(s)?'experienced':null].filter(Boolean);
+  const matches=[uncertain(s)?'unknown':null,/\bbeginner\b|just start|new to cook|never cook|don.t know how to cook|शुरुआत|नया|नयी|naya/.test(s)?'beginner':null,/\bsometimes\b|occasionally|once in a while|few times|कभी कभी|कभी-कभी|kabhi kabhi/.test(s)?'occasional':null,/\bexperienced\b|\bconfident\b|cook every day|cook daily|cook a lot|अनुभवी|रोज़|रोज/.test(s)?'experienced':null].filter(Boolean);
   return matches.length===1?next('diet',{experience:matches[0]!}):stay(clarify);
  }
  case 'diet':{

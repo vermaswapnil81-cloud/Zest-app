@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { signOut } from '@/app/auth/actions';
 import { completeSetup } from '@/app/setup/actions';
-import { initialDialog,advance,prompt,stepProgress,type Dialog } from '@/lib/sira/setup-dialog';
+import { initialDialog,advance,prompt,type Dialog } from '@/lib/sira/setup-dialog';
 import { SiraOrb } from './SiraOrb';
 import { VoiceStatus } from './VoiceStatus';
 import type { VoiceState } from '@/lib/voice-state';
@@ -16,7 +16,7 @@ type Message={role:'Sira'|'You';text:string};
 export function GuidedSetup({name}:{name:string}){
  const router=useRouter();
  const [mode,setMode]=useState<Mode>('intro'),[dialog,setDialog]=useState<Dialog>(initialDialog),[state,setState]=useState<VoiceState>('idle'),[messages,setMessages]=useState<Message[]>([]),[error,setError]=useState(''),[draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[paused,setPaused]=useState(false),[wakeArmed,setWakeArmed]=useState(false);
- const current=useRef<Dialog>(initialDialog()),activeMode=useRef<Mode>('intro'),recognition=useRef<Recognition|null>(null),epoch=useRef(0),alive=useRef(true),saving=useRef(false),enabled=useRef(false),timer=useRef<ReturnType<typeof setTimeout>|null>(null),log=useRef<HTMLDivElement>(null),turn=useRef(false),wakeStop=useRef<(()=>void)|null>(null);
+ const current=useRef<Dialog>(initialDialog()),activeMode=useRef<Mode>('intro'),recognition=useRef<Recognition|null>(null),epoch=useRef(0),alive=useRef(true),saving=useRef(false),enabled=useRef(false),timer=useRef<ReturnType<typeof setTimeout>|null>(null),turn=useRef(false),wakeStop=useRef<(()=>void)|null>(null);
  function add(role:Message['role'],text:string){if(alive.current)setMessages(m=>[...m.slice(-19),{role,text}]);}
  function clear(){
   epoch.current++;turn.current=false;wakeStop.current?.();wakeStop.current=null;setWakeArmed(false);
@@ -26,7 +26,6 @@ export function GuidedSetup({name}:{name:string}){
  }
  function stop(){enabled.current=false;clear();setPaused(true);setState('muted');}
  useEffect(()=>{alive.current=true;const hide=()=>{if(document.hidden&&activeMode.current==='voice')stop();};document.addEventListener('visibilitychange',hide);return()=>{alive.current=false;enabled.current=false;clear();document.removeEventListener('visibilitychange',hide);};},[]);
- useEffect(()=>{if(log.current)log.current.scrollTop=log.current.scrollHeight;},[messages]);
  function speechCtor(){const w=window as unknown as {SpeechRecognition?:RecognitionCtor;webkitSpeechRecognition?:RecognitionCtor};return w.SpeechRecognition??w.webkitSpeechRecognition;}
  function standby(){
   if(!alive.current||!enabled.current||activeMode.current!=='voice'||document.hidden||saving.current)return;
@@ -116,22 +115,41 @@ export function GuidedSetup({name}:{name:string}){
  }
  function resume(){if(activeMode.current!=='voice'||saving.current)return;enabled.current=true;setPaused(false);setError('');say(prompt(current.current),listen);}
  function submit(e:FormEvent){e.preventDefault();if(busy||!draft.trim())return;const value=draft;setDraft('');void answer(value);}
- return <main className="z-auth z-auth--m3 sira-screen sira-voice-setup">
-  <div className="sira-top"><span className="sira-wordmark">Zest</span><span className="sira-chip">{mode==='intro'?'Welcome':'Getting to know you'}</span></div>
-  {mode!=='intro'&&<div className="sira-progress" role="progressbar" aria-label="Setup progress" aria-valuemin={0} aria-valuemax={6} aria-valuenow={stepProgress[dialog.step]}>{[1,2,3,4,5,6].map(i=><span key={i} data-active={i<=stepProgress[dialog.step]}/>)}</div>}
-  <div className="sira-voice-hero"><SiraOrb state={state}/><VoiceStatus state={state}/></div>
+ const lastPrompt=[...messages].reverse().find(m=>m.role==='Sira')?.text??'';
+ const lastReply=[...messages].reverse().find(m=>m.role==='You')?.text??'';
+ const allSet=lastPrompt.startsWith('All set!');
+ const hints:Record<string,string[]>={
+  language:['English','Hindi','Hinglish'],
+  experience:['I’m a beginner','I cook sometimes','I cook a lot'],
+  diet:['I’m vegetarian','I eat eggs','I’m non-vegetarian'],
+  allergy:['No known allergies','I have allergies','I’m not sure'],
+  allergy_details:['I’m allergic to peanuts','I’m allergic to milk'],
+  exclusions:['None','I avoid mushrooms'],
+  review:['Yes, that’s right','No, let me change it']
+ };
+ const stageLabel=allSet?'All set':dialog.step==='language'?'Language':dialog.step==='experience'?'Question 1 of 2':'Question 2 of 2';
+ return <main className="z-auth z-auth--m3 z-figma-setup" data-stage={mode==='intro'?'permission':'conversation'}>
   {mode==='intro'?<>
-   <header className="sira-heading"><h1>Hey{name?', '+name:''}!</h1><h2>Meet Sira.</h2><p>Just talk to me. I’ll get your kitchen ready, one conversation at a time.</p></header>
-   <p className="sira-footnote">Allow microphone access to talk and wake Sira with “Hey Sira” while this screen is open. Standby uses your browser’s speech service, which may process nearby audio. Pause microphone to stop all listening. Zest does not store audio recordings.</p>
-   {wakeArmed&&<p className="sira-wake-hint">Say <strong>“Hey Sira”</strong> to continue.</p>}
+   <div className="z-permission-orb"><SiraOrb state="idle"/></div>
+   <header className="z-permission-heading"><h1>Let Sira hear you</h1><p>Cooking with Zest is a conversation, so Sira needs your microphone.</p></header>
+   <div className="z-permission-info"><p>She listens while Zest is open, and you can always see when the mic is on.</p><p>Your browser will ask you to confirm. You can change this any time in its settings.</p><p>Wake-up uses browser speech recognition, which may process nearby audio. Pause the microphone to stop listening.</p></div>
    {error&&<p className="z-error" role="alert">{error}</p>}
-   <div className="sira-voice-bottom"><Button disabled={busy} onClick={()=>void start()}>{busy?'Connecting microphone…':'Allow microphone & voice wake-up'}</Button><button className="sira-text-btn" disabled={busy} onClick={switchToText}>Use text instead</button><form action={signOut}><button className="sira-text-btn" type="submit" disabled={busy}>Sign out</button></form></div>
+   <footer className="z-permission-footer"><Button disabled={busy} onClick={()=>void start()}>{busy?'Connecting…':'Allow microphone'}</Button><button className="z-auth-link" disabled={busy} onClick={switchToText}>Not now</button><form action={signOut}><button className="z-auth-link" type="submit" disabled={busy}>Sign out</button></form></footer>
   </>:<>
-   <div className="sira-dialogue" ref={log} role="log" aria-label="Conversation transcript" aria-live="polite">{messages.map((m,i)=><div className={'sira-dialog-turn'+(m.role==='You'?' sira-dialog-turn--user':'')} key={i}><span>{m.role}</span><p>{m.text}</p></div>)}</div>
-   {error&&<p className="z-error" role="alert">{error}</p>}
-   <div className="sira-voice-bottom">
-   {mode==='voice'?<><Button variant="secondary" disabled={busy} onClick={paused?resume:stop}>{paused?'Resume conversation':'Pause microphone'}</Button><button className="sira-text-btn" disabled={busy} onClick={switchToText}>Use text instead</button></>:<><form className="sira-text-form" onSubmit={submit}><input className="z-input" aria-label="Reply to Sira" placeholder="Reply to Sira" maxLength={300} value={draft} onChange={e=>setDraft(e.target.value)} disabled={busy}/><Button type="submit" disabled={busy||!draft.trim()}>Send</Button></form><button className="sira-text-btn" disabled={busy} onClick={()=>void start()}>Switch to voice</button></>}
-   <p className="sira-footnote">{busy?'Saving your confirmed preferences…':'Say “go to sleep” to pause the conversation, or “repeat” to hear the question. Nothing is saved until you confirm.'}</p></div>
+   <header className="z-setup-top"><span>Getting to know you</span><span>{stageLabel}</span></header>
+   <div className="z-setup-orb"><SiraOrb state={state}/></div>
+   <section className="z-setup-conversation" aria-live="polite">
+    <p className="z-setup-question">{lastPrompt||('Hi '+(name||'there')+'. I’m Sira.')}</p>
+    {lastReply&&!allSet&&<p className="z-reply">You: {lastReply}</p>}
+   </section>
+   <div className="z-setup-bottom">
+    {!allSet&&<section className="z-setup-hints"><h2>You can say</h2>{(hints[dialog.step]??[]).map(h=><p key={h} className="z-suggestion">“{h}”</p>)}</section>}
+    {wakeArmed&&<p className="z-setup-note">Say “Hey Sira” to continue.</p>}
+    {error&&<p className="z-error" role="alert">{error}</p>}
+    <div className="z-setup-voice"><VoiceStatus state={state}/>{mode==='voice'&&<button className="z-home-mic" disabled={busy} onClick={paused?resume:stop} aria-label={paused?'Resume microphone':'Pause microphone'}>{paused?'Mic':'Off'}</button>}</div>
+    {mode==='voice'?<button className="z-auth-link z-setup-fallback" disabled={busy} onClick={switchToText}>Use text instead</button>:<><form className="sira-text-form" onSubmit={submit}><input className="z-input" aria-label="Reply to Sira" placeholder="Reply to Sira" maxLength={300} value={draft} onChange={e=>setDraft(e.target.value)} disabled={busy}/><Button type="submit" disabled={busy||!draft.trim()}>Send</Button></form><button className="z-auth-link z-setup-fallback" disabled={busy} onClick={()=>void start()}>Switch to voice</button></>}
+    {busy&&<p className="z-setup-note">Saving your confirmed preferences…</p>}
+   </div>
   </>}
  </main>;
 }
