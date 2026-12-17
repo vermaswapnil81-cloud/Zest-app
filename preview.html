@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zest · Design preview</title>
+<style>
+/* Zest Figma style guide 115:827 — verified design foundations */
+:root {
+  --color-canvas: #FDECD8;
+  --color-accent: #FF8A36;
+  --color-ink: #3A1B0B;
+  --color-secondary-text: #6B4A36;
+  --color-control-text: #2F2F2F;
+  --color-placeholder: #747474;
+  --color-suggestion: #FEF1E2;
+  --color-reply: #FFF8F0;
+  --color-input: #FFFFFF;
+  --color-outline: #000000;
+  --font-display: "Nebulica", "Avenir Next", system-ui, sans-serif;
+  --font-functional: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", Inter, system-ui, sans-serif;
+  --text-heading: 24px;
+  --text-greeting: 22px;
+  --text-conversation: 18px;
+  --text-body: 16px;
+  --text-section: 16px;
+  --text-nav: 14px;
+  --text-meta: 12px;
+  --line-body: 1.32;
+  --space-page: 16px;
+  --space-common: 14px;
+  --radius-input: 16px;
+  --radius-filter: 24px;
+  --radius-button: 44px;
+  --radius-reply: 14px;
+  --height-control: 59px;
+  --height-suggestion: 43px;
+  --height-nav: 71px;
+  --size-sira-orb: 140px;
+  --shadow-input: 0px 3px 8.1px 1.5px rgba(0,0,0,.18);
+  --reference-width: 412px;
+  --reference-height: 917px;
+  --motion-fast: 160ms;
+}
+body {margin:0; background:var(--color-canvas); color:var(--color-ink); font:var(--text-body)/1.5 var(--font-functional)}
+main {max-width:412px;margin:auto; padding:var(--space-page)}
+h1 {font:700 var(--text-heading)/1.2 var(--font-display)}
+article {background:var(--color-reply);padding:var(--space-common);border-radius:var(--radius-input)}
+img {width:100%;height:240px;object-fit:cover;border-radius:var(--radius-input)}
+a {display:grid;place-items:center;height:var(--height-control);background:var(--color-accent);color:var(--color-control-text);font-weight:bold;border-radius:var(--radius-button);text-decoration:none}
+</style></head>
+<body><main><h1>What are we cooking today?</h1>
+<article><img src="public/assets/recipes/bowl.webp" alt="Crispy chickpea bowl">
+<h2>Crispy Chickpea Bowl</h2><p>25 min · 2 servings · Vegan</p>
+<a href="http://localhost:3000/#sira/bowl/2">Open in local Zest</a></article>
+</main></body></html>

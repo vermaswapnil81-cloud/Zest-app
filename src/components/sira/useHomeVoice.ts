@@ -4,7 +4,7 @@ import {startWakeListener} from '@/lib/sira/wake-word';
 import type {VoiceState} from '@/lib/voice-state';
 type Recognition={lang:string;continuous:boolean;interimResults:boolean;onresult:((e:{results:ArrayLike<ArrayLike<{transcript:string}>>})=>void)|null;onerror:((e:{error?:string})=>void)|null;onend:(()=>void)|null;start:()=>void;abort:()=>void};
 type Ctor=new()=>Recognition;
-export function useHomeVoice(onCommand:(text:string)=>{reply:string;mode?:'standby'|'mute'},language:string){
+export function useHomeVoice(onCommand:(text:string)=>{reply:string;mode?:'standby'|'mute'}|Promise<{reply:string;mode?:'standby'|'mute'}>,language:string){
  const [state,setState]=useState<VoiceState>('idle'),[enabled,setEnabled]=useState(false),[error,setError]=useState(''),[heard,setHeard]=useState(''),[reply,setReply]=useState('');
  const active=useRef(false),alive=useRef(false),epoch=useRef(0),wake=useRef<(()=>void)|null>(null),recognition=useRef<Recognition|null>(null),timer=useRef<ReturnType<typeof setTimeout>|null>(null),handler=useRef(onCommand),lastReply=useRef('');
  handler.current=onCommand;
@@ -41,10 +41,10 @@ export function useHomeVoice(onCommand:(text:string)=>{reply:string;mode?:'stand
   u.onend=()=>finish(true);u.onerror=()=>finish(false);setState('assistant_speaking');timer.current=setTimeout(()=>finish(false),45000);
   try{window.speechSynthesis.speak(u);}catch{finish(false);}
  }
- function command(text:string,spoken=false){
+ async function command(text:string,spoken=false){
   const value=text.trim().slice(0,300);if(!value)return;
   clear();setHeard(value);setError('');setState('processing');
-  const outcome=/^(repeat|say that again)$/i.test(value)&&lastReply.current?{reply:lastReply.current}:handler.current(value);
+  const turn=epoch.current;setReply('');const outcome=/^(repeat|say that again)$/i.test(value)&&lastReply.current?{reply:lastReply.current}:await handler.current(value);if(turn!==epoch.current||!alive.current)return;
   lastReply.current=outcome.reply;setReply(outcome.reply);
   if(outcome.mode==='mute'){off();return;}
   if(active.current&&spoken)speak(outcome.reply,outcome.mode==='standby'?standby:listen);
@@ -72,7 +72,7 @@ export function useHomeVoice(onCommand:(text:string)=>{reply:string;mode?:'stand
    if(!('speechSynthesis' in window))throw Error('unsupported');
    if(askPermission){const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});stream.getTracks().forEach(t=>t.stop());}
    if(id!==epoch.current||!alive.current||document.hidden)return;
-   active.current=true;setEnabled(true);standby();
+   active.current=true;setEnabled(true);listen();
   }catch{if(id===epoch.current&&alive.current)fail('Voice wake-up is unavailable. Check microphone permission or use text.');}
  }
  return {state,enabled,error,heard,reply,start,off,command,listen};

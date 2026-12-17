@@ -1,6 +1,6 @@
 # Sira Phase 03 / Phase 04 foundation
 
-The guided setup is deterministic, not a simulated LLM. It asks for cooking experience, diet, exclusions, allergy status and language. Confirming saves validated preferences and marks the signed-in profile complete in a single database transaction. No raw audio or transcript is stored by Zest. Unconfirmed answers are held in memory and lost on refresh; resumable drafts are a follow-up. The home is a development entry point, not the completed recipe app.
+The guided setup is deterministic, not a simulated LLM. It asks for cooking experience, diet, exclusions, allergy status and language. Confirming saves validated preferences and marks the signed-in profile complete in a single database transaction. No raw audio or transcript is stored by Zest. Unconfirmed answers are held in memory and lost on refresh; resumable drafts are a follow-up. See README.md for current kitchen features and optional recipe-aware AI.
 
 ## Guided voice
 Browser microphone permission is requested only on the Enable microphone button. The temporary permission stream is closed immediately. Read-aloud uses browser speech synthesis. Tap to speak uses browser speech recognition when available; recognition services may send audio to a browser vendor. Review the recognised words and confirm the selected answer before advancing. Touch works without any voice permissions. English/Hindi/Hinglish spoken prompts are included; complete localized UI and browser compatibility tests are pending. The CSS orb is interim artwork, not the original Figma asset.

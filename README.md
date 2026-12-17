@@ -1,22 +1,21 @@
-# Zest | Phase 02 — Authentication foundation
+# Zest
 
-Extends Phase 01. Includes splash, registration, returning-user sign-in, OTP, OAuth integration code and protected setup/home checkpoints. **Real provider configuration and live integration tests are still required.** No AI or microphone access is implemented. The original prototype (index.html) and Figma remain unchanged.
+A responsive Next.js cooking companion. Install Node 22 or 24 and run `npm ci`, then `npm run dev`. Open the root page on port 3000. No external services are needed for guest cooking. The original design prototype is in index.html. The standalone card preview is in preview.html.
 
-## Run locally
-1. Clone this repository and open its root in your editor.
-2. Install supported Node.js LTS (minimum 20.9 for this scaffold).
-3. `npm install` then `npm run dev`. Open http://localhost:3000. The UI clearly disables authentication when Supabase is not configured.
-4. Follow `docs/AUTH_SETUP.md` to configure Supabase, SQL migration, email templates, SMTP and optional Google OAuth.
-5. `npm run test:foundation`, `npm run test:auth`, `npm run typecheck`, `npm run build`. Commit the lockfile after dependency review.
+## Cooking
 
-## Preview
-The reusable component preview is available at `/design-system`. The downloadable Phase 02 responsive archive also contains standalone visual previews `auth-preview.html` and `preview.html`; those optional files are not required for the deployed application. They do not perform real sign-in.
+Explore by ingredient, filter by meal, save recipes and use the pantry to find matches. Ingredients scale from two servings. Shop unchecked ingredients or add an entire planned day. Identical shopping lines are deduplicated, so review quantities for repeated meals. Photos and credits are listed in [docs/PHOTOS.md](docs/PHOTOS.md). Always check packaged ingredients and cross-contact independently.
 
-## Limitations
-Npm and Figma asset download DNS were blocked in the original build environment. The exact Figma logo could not be downloaded; existing Zest artwork was extracted from the provided HTML and is reused provisionally. No font binaries are included; system fallback is used until licensed Nebulica is configured. No fake OS status bar. No verified Next production build or live email/OAuth/database tests. Authentication is implemented in code, not claimed production-secure without testing and hardening.
+Swipe the featured recipe, week or cooking steps. Use the directional buttons for keyboard navigation. Keep the tab open for timer alerts. Guest kitchens are local to this browser and do not automatically merge with accounts.
 
-### Responsive update
-The shared CSS adapts across portrait and landscape screens, including narrow 280px layouts. See `docs/RESPONSIVE_TESTS.json` for standalone preview test coverage. Actual iOS/Android keyboard and safe-area behavior needs device testing.
+## Accounts and Sira
 
-## Deployment
-Import this repository into Vercel as a Next.js project, using the repository root as the project directory. Set the environment variables described in `.env.example` and `docs/AUTH_SETUP.md` for the deployment origin and Supabase project. Never commit credentials or `.env.local`. Verify a successful production build and real authentication before public launch.
+Follow [authentication setup](docs/AUTH_SETUP.md) and apply **all** Supabase migrations in order, including the kitchens table. Signed-in users access /home after setup. Saved account changes replace the kitchen document, so avoid simultaneous edits across devices. Missing kitchen storage falls back to device storage. Apply the migration before launching.
+
+Sira supports typed questions, optional browser speech and wake-up, recipe search, step navigation and timers. Try “A quick dinner for two”, “Next step”, “Set a timer for 5 minutes”, “What can I substitute for tahini?” or “Too salty”. Local guidance retrieves curated answers from examples. It cannot answer arbitrary questions. Browsers with an already available LanguageModel can opt into on-device generation.
+
+For server AI, configure the existing authenticated pilot per [docs/SIRA_SETUP.md](docs/SIRA_SETUP.md). Allowlisted users can opt into OpenAI answers inside Ask Sira. The server sends one question and the active recipe context to gpt-4.1-mini. Realtime voice is separate in Profile. Keep keys server-only. The text endpoint has per-process throttling only. Configure durable quotas and review privacy, provider costs and terms before public release.
+
+## Checks
+
+Run `npm run typecheck`, `npm run build` and each test script in package.json. For guest browser regression tests, run the app on port 3000, install Python Playwright plus Chromium and run `python scripts/check-kitchen.py`. Set CHROMIUM_PATH if Chromium is outside /usr/bin. The browser tests cover the local flow without live microphones, credentials or external AI.
