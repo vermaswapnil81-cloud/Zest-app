@@ -23,6 +23,7 @@ export async function deviceAnswer(
   dish: Dish | undefined,
   step: number,
   servings: number,
+  history: { question: string; reply: string }[] = [],
 ) {
   const session = await model()?.create();
   if (!session) return;
@@ -38,6 +39,8 @@ export async function deviceAnswer(
     return await session.prompt(
       'You are Sira, a cooking companion. Answer culinary questions only in under 80 words. Give practical steps. Do not claim to verify food safety or allergens, or to operate app controls. Recipe context: ' +
         context +
+        '\nRecent conversation: ' +
+        JSON.stringify(history) +
         '\nQuestion: ' +
         text,
       { signal: AbortSignal.timeout(18000) },

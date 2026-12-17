@@ -15,8 +15,8 @@ export default function Page() {
         Turn off the microphone to stop listening. Zest does not save raw audio.
       </p>
       <p>
-        Local guide responses use built-in examples. On supported devices, optional on-device AI uses the
-        browser’s model. Enabling OpenAI answers sends your question and the recipe context to OpenAI.
+        Sira matches questions to recipes and cooking advice in this browser. On supported devices, optional on-device AI uses the
+        browser’s model. Enabling OpenAI answers sends your question, up to three previous exchanges and the recipe context to OpenAI.
         Live voice conversations share audio and messages with OpenAI.
       </p>
       <p>
@@ -24,8 +24,8 @@ export default function Page() {
         mistakes.
       </p>
       <p>
-        This development build still needs the owner’s final terms and privacy policy before public
-        launch.
+        Zest is a portfolio project for personal use. Treat its suggestions as general cooking guidance.
+        Avoid entering sensitive information in chat.
       </p>
       <a className="z-auth-link" href="/">
         Back to Zest

@@ -1,3 +1,5 @@
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/dm-sans";
 @import "@fontsource-variable/nunito";
 @import "@fontsource-variable/nunito-sans";
 @import "tailwindcss";
@@ -14,3 +16,4 @@
 
 @import "../styles/home-exact.css";
 @import "../styles/kitchen.css";
+@import "../styles/screens.css";

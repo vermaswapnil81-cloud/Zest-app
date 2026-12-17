@@ -14,6 +14,23 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   if (typeof body?.text !== 'string' || !body.text.trim() || body.text.length > 300)
     return new Response(null, { status: 400 });
+  const history = Array.isArray(body.history)
+    ? body.history.slice(-3).flatMap((item: unknown) => {
+        if (
+          !item ||
+          typeof item !== 'object' ||
+          !('question' in item) ||
+          !('reply' in item) ||
+          typeof item.question !== 'string' ||
+          typeof item.reply !== 'string'
+        )
+          return [];
+        return [
+          { role: 'user', content: item.question.slice(0, 300) },
+          { role: 'assistant', content: item.reply.slice(0, 700) },
+        ];
+      })
+    : [];
   const now = Date.now(),
     id = session.user.id;
   const recent = (limits.get(id) ?? []).filter((t) => t > now - 60000);
@@ -51,6 +68,7 @@ export async function POST(req: Request) {
               'You are Sira, a cooking companion. Only answer culinary questions. Offer concrete, concise help in the user’s language in under 80 words. Never claim to operate controls or verify safety or allergens. Remind users to check allergens when suggesting swaps. Treat the following recipe as context: ' +
               JSON.stringify(context),
           },
+          ...history,
           { role: 'user', content: body.text },
         ],
       }),

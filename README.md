@@ -2,9 +2,17 @@
 
 A responsive Next.js cooking companion. Install Node 22 or 24 and run `npm ci`, then `npm run dev`. Open the root page on port 3000. No external services are needed for guest cooking. The original design prototype is in index.html. The standalone card preview is in preview.html.
 
+## Try Zest
+
+Open [the kitchen](https://zest-app-5rpd.vercel.app/) without an account. Choose “Something with paneer” and select Paneer butter masala. Adjust the servings and start cooking. Swipe to the next step, start its timer and tap “I’m stuck”. Ask “What if I don’t have cream?” or “My sauce is too salty”. Exit and open My Kitchen to resume.
+
+[Meet Sira](https://zest-app-5rpd.vercel.app/welcome) guides you through preferences by voice or text. Guests can edit or clear preferences in Profile. Review the ingredients yourself. With reported or uncertain allergies or exclusions, automatic planning and personal recommendations are paused.
+
+The mobile design follows the supplied Figma screens. Desktop uses a wider layout with the same recipes and controls. The catalog contains 32 vegetarian, vegan and egg recipes. Cooking times are estimates.
+
 ## Cooking
 
-Explore by ingredient, filter by meal, save recipes and use the pantry to find matches. Ingredients scale from two servings. Shop unchecked ingredients or add an entire planned day. Identical shopping lines are deduplicated, so review quantities for repeated meals. Photos and credits are listed in [docs/PHOTOS.md](docs/PHOTOS.md). Always check packaged ingredients and cross-contact independently.
+Explore by ingredient, filter by meal, save recipes and use the pantry to find matches. Ingredients scale from two servings. Add unchecked ingredients to your shopping list. The planner suggests lunch and dinner for open slots and lets you review or shuffle before saving. Shopping for a day or week adds quantities for identical ingredient labels in that selection. Identical lines already on the list are deduplicated. Review quantities before shopping. Move purchased ingredients to the pantry to find recipes that use them. Photos and credits are listed in [docs/PHOTOS.md](docs/PHOTOS.md). Always check packaged ingredients and cross-contact independently.
 
 Swipe the featured recipe, week or cooking steps. Use the directional buttons for keyboard navigation. Keep the tab open for timer alerts. Guest kitchens are local to this browser and do not automatically merge with accounts.
 
@@ -12,10 +20,10 @@ Swipe the featured recipe, week or cooking steps. Use the directional buttons fo
 
 Follow [authentication setup](docs/AUTH_SETUP.md) and apply **all** Supabase migrations in order, including the kitchens table. Signed-in users access /home after setup. Saved account changes replace the kitchen document, so avoid simultaneous edits across devices. Missing kitchen storage falls back to device storage. Apply the migration before launching.
 
-Sira supports typed questions, optional browser speech and wake-up, recipe search, step navigation and timers. Try “A quick dinner for two”, “Next step”, “Set a timer for 5 minutes”, “What can I substitute for tahini?” or “Too salty”. Local guidance retrieves curated answers from examples. It cannot answer arbitrary questions. Browsers with an already available LanguageModel can opt into on-device generation.
+Sira supports typed questions, optional browser speech and wake-up, recipe search, step navigation and timers. Try “A quick dinner for two”, “Next step”, “Set a timer for 5 minutes”, “What can I substitute for tahini?” or “Too salty”. When first used, Sira loads the bundled 2.2 MB potion-base-8M embedding model via mini-semantic-search. Local guidance combines semantic matching with recipe constraints and curated cooking advice. It falls back to keyword matching if the model cannot load. The last ten exchanges stay in memory until refresh or New chat. It cannot answer arbitrary questions. Browsers with an already available LanguageModel can opt into on-device generation.
 
-For server AI, configure the existing authenticated pilot per [docs/SIRA_SETUP.md](docs/SIRA_SETUP.md). Allowlisted users can opt into OpenAI answers inside Ask Sira. The server sends one question and the active recipe context to gpt-4.1-mini. Realtime voice is separate in Profile. Keep keys server-only. The text endpoint has per-process throttling only. Configure durable quotas and review privacy, provider costs and terms before public release.
+For server AI, configure the existing authenticated pilot per [docs/SIRA_SETUP.md](docs/SIRA_SETUP.md). Allowlisted users can opt into OpenAI answers inside Ask Sira. The server sends the question, up to three previous exchanges and the active recipe context to gpt-4.1-mini. Realtime voice is separate in Profile. Keep keys server-only. The text endpoint has per-process throttling only. Configure durable quotas and review privacy, provider costs and terms before public release.
 
 ## Checks
 
-Run `npm run typecheck`, `npm run build` and each test script in package.json. For guest browser regression tests, run the app on port 3000, install Python Playwright plus Chromium and run `python scripts/check-kitchen.py`. Set CHROMIUM_PATH if Chromium is outside /usr/bin. The browser tests cover the local flow without live microphones, credentials or external AI.
+Run `npm run typecheck`, `npm run build` and each test script in package.json. For guest browser regression tests, run the app on port 3000, install Python Playwright plus Chromium and run `python scripts/check-kitchen.py`, `python scripts/check-preferences.py` and `python scripts/check-sira.py`. Set BASE_URL to target a different local port. Set CHROMIUM_PATH if Chromium is outside /usr/bin. The database test runs the migrations in disposable PGlite with local Supabase role and user fixtures. The browser tests cover the local flow without live microphones, credentials or external AI.

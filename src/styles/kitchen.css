@@ -881,3 +881,19 @@ body:has(.zk dialog[open]) {
     min-height: 38px;
   }
 }
+.zk {
+ & dialog[aria-label="Ask Sira"] {width:min(96vw,560px);max-height:94dvh;}
+ & dialog[aria-label="Ask Sira"]>section{gap:10px;}
+ & .thread{display:flex;flex-direction:column;gap:18px;max-height:42dvh;overflow:auto;overscroll-behavior:contain;padding:4px;scrollbar-width:thin}
+ & .welcome{text-align:center;display:grid;justify-items:center;gap:12px;padding:12px 6px 16px}
+ & .welcome .orb{width:74px;margin:14px 0 20px}
+ & .exchange{display:grid;gap:12px;overflow-wrap:anywhere}
+ & .exchange .bubble{justify-self:end;max-width:90%;border-radius:20px 20px 5px 20px}
+ & .response{display:flex;gap:8px;align-items:flex-start}
+ & .response>svg{color:#ce560d;margin-top:10px}
+ & .response>div {min-width:0;background:#fffaf4;border-radius:5px 20px 20px;padding:14px;}
+ & .suggestion{width:100%;margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+ & .suggestion img{width:52px;height:52px}
+ & dialog .prompts{flex-wrap:nowrap;overflow:auto;scrollbar-width:thin;padding-bottom:5px}
+ & dialog .prompts button{flex:none}
+}

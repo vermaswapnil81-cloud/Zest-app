@@ -14,3 +14,21 @@ Photos from [kolaowalska / monkey-cooks](https://github.com/kolaowalska/monkey-c
 - salad.webp from images/samples/sezonowa-salatka.jpg
 - eggs.webp from images/samples/halloumi.jpg
 - tofu.webp from images/tofu.jpg
+- beans.webp from images/fasolka-szparagowa.jpg
+- crumble.webp from images/kruszonka.jpg
+- cakes.webp from images/nalesniczki.jpg
+- wrap.webp from images/pasta-jajeczna.jpg
+- quiche.webp from images/quiche.jpg
+- halloumi.webp from images/salatka.jpg
+- scramble.webp from images/samples/jajecznica.jpg
+- tropical.webp from images/samples/jogurt.jpg
+- omelette.webp from images/samples/omlet.jpg
+- berry-toast.webp from images/samples/tosty-na-slodko.jpg
+- radish.webp from images/samples/wiosenne-kanapki.jpg
+- potatoes.webp from images/samples/ziemniaki-z-jajkiem.jpg
+- sandwich.webp from images/salatka-z-cieciorki.jpg
+- biscuit.webp from images/serniczek.jpg
+
+## Zest design artwork
+
+The project owner supplied the Figma PDF for Zest. The paneer, palak, fried-rice, dal and pulao assets are embedded photographs extracted from those designs with their original opacity masks. The paneer image illustrates both paneer butter masala and matar paneer, as in the reference. These assets are separate from the CC0 collection above.
