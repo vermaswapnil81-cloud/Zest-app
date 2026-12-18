@@ -13,7 +13,8 @@
     "test:wake-word": "node scripts/check-wake-word.mjs",
     "test:home": "node scripts/check-home.mjs",
     "test:database": "node scripts/check-database.mjs",
-    "test:live": "node scripts/check-live.mjs --manual --round-trip"
+    "test:live": "node scripts/check-live.mjs --manual --round-trip",
+    "prebuild": "node scripts/check-model-access.mjs"
   },
   "engines": {
     "node": ">=20.9.0"

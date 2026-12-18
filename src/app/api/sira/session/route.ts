@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createHash } from 'node:crypto';
 import { verifiedUser } from '@/lib/auth/server';
 import { authConfig } from '@/lib/auth/config';
-import { voicePilotEnabled } from '@/lib/sira/config';
+import { openAIKey, voicePilotEnabled } from '@/lib/sira/config';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const fail=(message:string,status:number)=>NextResponse.json({error:message},{status,headers:{'Cache-Control':'no-store'}});
@@ -25,7 +25,7 @@ export async function POST(req:NextRequest){
   audio:{input:{transcription:{model:'gpt-4o-mini-transcribe'},turn_detection:{type:'server_vad',create_response:true,interrupt_response:true}},output:{voice:'marin'}}
  }));
  try{
-  const res=await fetch('https://api.openai.com/v1/realtime/calls',{method:'POST',headers:{Authorization:'Bearer '+process.env.OPENAI_API_KEY,'OpenAI-Safety-Identifier':createHash('sha256').update('zest:'+session.user.id).digest('hex')},body:fd,signal:AbortSignal.timeout(20000)});
+  const res=await fetch('https://api.openai.com/v1/realtime/calls',{method:'POST',headers:{Authorization:'Bearer '+openAIKey(),'OpenAI-Safety-Identifier':createHash('sha256').update('zest:'+session.user.id).digest('hex')},body:fd,signal:AbortSignal.timeout(20000)});
   if(!res.ok)return fail('Sira could not connect. Try again or use guided setup.',502);
   return new NextResponse(await res.text(),{status:200,headers:{'Content-Type':'application/sdp','Cache-Control':'no-store'}});
  }catch{return fail('Voice service unavailable. Try again.',502);}

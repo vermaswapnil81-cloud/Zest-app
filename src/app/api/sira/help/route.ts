@@ -1,7 +1,7 @@
 import { verifiedUser } from '@/lib/auth/server';
 import { authConfig } from '@/lib/auth/config';
 import { dishes, scaled } from '@/lib/recipes/catalog';
-import { voicePilotEnabled } from '@/lib/sira/config';
+import { openAIKey, voicePilotEnabled } from '@/lib/sira/config';
 const limits = new Map<string, number[]>();
 export async function POST(req: Request) {
   if (
@@ -54,7 +54,7 @@ export async function POST(req: Request) {
     const res = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
-        Authorization: 'Bearer ' + process.env.OPENAI_API_KEY,
+        Authorization: 'Bearer ' + openAIKey(),
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
