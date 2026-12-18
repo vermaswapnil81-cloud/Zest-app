@@ -12,7 +12,8 @@ type Props = {
   chat: () => void;
   enabled: boolean;
   status: string;
-  limited: boolean;
+  example: string;
+  dinnerIdea: string;
   ideas: Dish[];
   dismiss: () => void;
 };
@@ -26,7 +27,8 @@ export function MobileHome({
   chat,
   enabled,
   status,
-  limited,
+  example,
+  dinnerIdea,
   ideas,
   dismiss,
 }: Props) {
@@ -67,7 +69,7 @@ export function MobileHome({
       ) : (
         <>
           <section className="dinner">
-            <h2>{limited ? 'Dinner recipes' : 'Popular for dinner'}</h2>
+            <h2>{dish.meal + ' ideas'}</h2>
             <div {...swipe} className="featurePhone" aria-label="Featured recipes">
               <div>
                 <h3>{dish.title}</h3>
@@ -104,12 +106,7 @@ export function MobileHome({
           </section>
           <section className="say">
             <h2>Try saying</h2>
-            {[
-              features.some((d) => d.id === 'matar')
-                ? 'Something with paneer'
-                : 'Something with chickpeas',
-              'A quick dinner for two',
-            ].map((q) => (
+            {[example, dinnerIdea].map((q) => (
               <button
                 className="speech"
                 key={q}

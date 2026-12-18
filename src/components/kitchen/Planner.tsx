@@ -29,6 +29,44 @@ export function groceries(lines: string[]) {
 const pretty = (s: string, opts: Intl.DateTimeFormatOptions) =>
   new Date(s + 'T12:00:00').toLocaleDateString('en-GB', opts);
 const label = (s: string) => pretty(s, { day: 'numeric', month: 'short' });
+export function useProposal(
+  days: string[],
+  meals: Meal[],
+  catalog: Dish[],
+  pantry: string[],
+  update: (meals: Meal[]) => void,
+) {
+  const [proposed, setProposed] = useState<Meal[] | null>(null);
+  const [offset, setOffset] = useState(0);
+  const [size, setSize] = useState(2);
+  function generate(offset = 0) {
+    setOffset(offset);
+    const plan: Meal[] = [];
+    for (const slot of ['Lunch', 'Dinner']) {
+      const options = catalog
+        .filter((d) => d.meal === slot)
+        .sort((a, b) => pantryHits(b, pantry).length - pantryHits(a, pantry).length);
+      if (!options.length) continue;
+      for (const [i, day] of days.entries()) {
+        if (meals.some((m) => m.date === day && m.slot === slot)) continue;
+        const d = options[(i + offset) % options.length];
+        plan.push({ id: d.id, slot, date: day, servings: size });
+      }
+    }
+    setProposed(plan.sort((a, b) => a.date.localeCompare(b.date)));
+    return plan;
+  }
+  function commit() {
+    if (!proposed?.length) return;
+    update([...meals, ...proposed.map((m) => ({ ...m, servings: size }))]);
+    setProposed(null);
+  }
+  return { proposed, setProposed, offset, size, setSize, generate, commit };
+}
+export function mealGroceries(items: Meal[]) {
+  return groceries(items.flatMap((m) => scaled(lookup(m.id)!, m.servings)));
+}
+
 type Props = {
   days: string[];
   date: string;
@@ -36,8 +74,7 @@ type Props = {
   changeWeek: (n: number) => void;
   setDate: (s: string) => void;
   meals: Meal[];
-  catalog: Dish[];
-  pantry: string[];
+  proposal: ReturnType<typeof useProposal>;
   update: (plan: Meal[]) => void;
   add: (slot: string) => void;
   open: (d: Dish, n: number) => void;
@@ -51,39 +88,18 @@ export function Planner({
   changeWeek,
   setDate,
   meals,
-  catalog,
-  pantry,
+  proposal,
   update,
   add,
   open,
   shop,
   limited,
 }: Props) {
-  const [proposed, setProposed] = useState<Meal[] | null>(null);
-  const [offset, setOffset] = useState(0);
-  const [size, setSize] = useState(2);
+  const { proposed, setProposed, offset, size, setSize, generate, commit } = proposal;
+  const buy = (items: Meal[]) => shop(mealGroceries(items));
   const swipe = useSwipe(changeWeek);
   const week = meals.filter((m) => days.includes(m.date)),
     selected = week.filter((m) => m.date === date);
-  function generate(offset = 0) {
-    setOffset(offset);
-    const plan: Meal[] = [];
-    for (const slot of ['Lunch', 'Dinner']) {
-      const options = catalog
-        .filter((d) => d.meal === slot)
-        .sort((a, b) => pantryHits(b, pantry).length - pantryHits(a, pantry).length);
-      if (!options.length) continue;
-      for (const [i, day] of days.entries()) {
-        if (week.some((m) => m.date === day && m.slot === slot)) continue;
-        const d = options[(i + offset) % options.length];
-        plan.push({ id: d.id, slot, date: day, servings: size });
-      }
-    }
-    setProposed(plan.sort((a, b) => a.date.localeCompare(b.date)));
-  }
-  function buy(items: Meal[]) {
-    shop(groceries(items.flatMap((m) => scaled(lookup(m.id)!, m.servings))));
-  }
   return (
     <div className="planner stack">
       <div className="between">
@@ -228,19 +244,13 @@ export function Planner({
                   </div>
                 ))}
               </div>
-              <button
-                className="primary"
-                onClick={() => {
-                  update([...meals, ...proposed.map((m) => ({ ...m, servings: size }))]);
-                  setProposed(null);
-                }}
-              >
+              <button className="primary" onClick={commit}>
                 <CalendarDays />
                 Add {proposed.length} meals
               </button>
             </>
           ) : (
-            <p>Lunch and dinner are already planned for this week.</p>
+            <p>No more matching meals to add this week.</p>
           )}
         </Sheet>
       )}

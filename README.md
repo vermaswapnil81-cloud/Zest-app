@@ -6,7 +6,7 @@ A responsive Next.js cooking companion. Install Node 22 or 24 and run `npm ci`, 
 
 Open [the kitchen](https://zest-app-5rpd.vercel.app/) without an account. Choose “Something with paneer” and select Paneer butter masala. Adjust the servings and start cooking. Swipe to the next step, start its timer and tap “I’m stuck”. Ask “What if I don’t have cream?” or “My sauce is too salty”. Exit and open My Kitchen to resume.
 
-[Meet Sira](https://zest-app-5rpd.vercel.app/welcome) guides you through preferences by voice or text. Guests can edit or clear preferences in Profile. Review the ingredients yourself. With reported or uncertain allergies or exclusions, automatic planning and personal recommendations are paused.
+[Meet Sira](https://zest-app-5rpd.vercel.app/welcome) guides you through preferences by voice or text. Guests can edit or clear preferences in Profile. Review the ingredients yourself. Sira filters recommendations, Explore and new meal plans using your diet and recognized ingredient restrictions. Unknown preferences leave suggestions available. Filtering cannot identify every ingredient, derivative or cross-contact risk. Check labels and review saved recipes and existing plans before cooking.
 
 The mobile design follows the supplied Figma screens. Desktop uses a wider layout with the same recipes and controls. The catalog contains 32 vegetarian, vegan and egg recipes. Cooking times are estimates.
 
@@ -18,7 +18,7 @@ Swipe the featured recipe, week or cooking steps. Use the directional buttons fo
 
 ## Hands-free cooking
 
-Tap the mic, choose Test microphone to see a local five-second input meter, then enable the mic. Say “Check microphone” to test recognition and playback. Browser speech recognition may process audio remotely. Keep the tab visible. Say “Mute” or hide the tab to stop listening.
+On opening Zest, choose Enable microphone and allow browser access. Say “What can I say?” for examples, “Update preferences” for voice setup, or “Plan my week”, “Shuffle” and “Confirm plan” to schedule meals. Choosing Not now skips the prompt for this tab. Tap the mic later to enable voice or choose Test microphone for a five-second input meter. Say “Check microphone” to test recognition and playback. Browser speech recognition may process audio remotely. Keep the tab visible. Say “Mute” or hide the tab to stop listening.
 
 Try “Something with paneer”, “One”, “Save this recipe”, “Add ingredients to my shopping list”, “Plan for tomorrow dinner”, then “Start cooking”. Swipe left or right across the cooking screen. With voice enabled, Sira reads the new step. Try “I’m stuck”, “Repeat”, “Set a timer for two minutes”, “Pause timer”, “Resume timer”, “How much time is left?” or “Exit cooking”. After silence, say “Hey Sira, next step” as one phrase. Commands are primarily in English, with common Hindi step controls. Recognition and voice availability vary by device.
 

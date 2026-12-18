@@ -1,4 +1,5 @@
 'use client';
+import { continueVoice, takeVoice } from '@/lib/sira/voice-transition';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { Mic, Info, ShieldCheck } from 'lucide-react';
@@ -24,7 +25,6 @@ type RecognitionCtor = new () => Recognition;
 type Mode = 'intro' | 'voice' | 'text';
 type Message = { role: 'Sira' | 'You'; text: string };
 export function GuidedSetup({ name, guest = false }: { name: string; guest?: boolean }) {
-  const [granted, setGranted] = useState(false);
   const router = useRouter();
   const [mode, setMode] = useState<Mode>('intro'),
     [dialog, setDialog] = useState<Dialog>(initialDialog),
@@ -78,11 +78,15 @@ export function GuidedSetup({ name, guest = false }: { name: string; guest?: boo
   }
   useEffect(() => {
     alive.current = true;
+    const resumeVoice = setTimeout(() => {
+      if (activeMode.current === 'intro' && takeVoice('preferences')) beginVoice();
+    }, 0);
     const hide = () => {
       if (document.hidden && activeMode.current === 'voice') stop();
     };
     document.addEventListener('visibilitychange', hide);
     return () => {
+      clearTimeout(resumeVoice);
       alive.current = false;
       enabled.current = false;
       clear();
@@ -117,11 +121,12 @@ export function GuidedSetup({ name, guest = false }: { name: string; guest?: boo
           setState('standby');
         }
       },
-      onWake: () => {
+      onWake: (phrase) => {
         if (!alive.current || !enabled.current || document.hidden) return;
         wakeStop.current = null;
         setWakeArmed(false);
-        ask(current.current);
+        if (phrase) void answer(phrase);
+        else ask(current.current);
       },
       onError: (message) => {
         if (alive.current) {
@@ -261,9 +266,15 @@ export function GuidedSetup({ name, guest = false }: { name: string; guest?: boo
     }
     if (
       activeMode.current === 'voice' &&
-      /^(stop listening|mute microphone|microphone off)[.! ]*$/i.test(text)
+      /^(stop listening|mute|mute microphone|microphone off)[.! ]*$/i.test(text)
     ) {
       stop();
+      return;
+    }
+    if (/^(go home|back to kitchen|exit setup|cancel setup)[.! ]*$/i.test(text)) {
+      if (enabled.current) continueVoice('kitchen');
+      stop();
+      router.replace(guest ? '/' : '/home');
       return;
     }
     const outcome = advance(current.current, text);
@@ -290,15 +301,15 @@ export function GuidedSetup({ name, guest = false }: { name: string; guest?: boo
         return;
       }
       add('Sira', 'All set! Your preferences are saved. Let’s head to your kitchen.');
+      let finished = false;
       const finish = () => {
-        if (!alive.current) return;
+        if (!alive.current || finished) return;
+        finished = true;
+        if (enabled.current) continueVoice('kitchen');
         enabled.current = false;
         clear();
-        if (guest) window.location.replace('/');
-        else {
-          router.replace('/home');
-          router.refresh();
-        }
+        router.replace(guest ? '/' : '/home');
+        if (!guest) router.refresh();
       };
       if (activeMode.current === 'voice' && enabled.current) {
         say('All set! Your preferences are saved. Let’s head to your kitchen.', finish);
@@ -334,8 +345,7 @@ export function GuidedSetup({ name, guest = false }: { name: string; guest?: boo
       });
       stream.getTracks().forEach((t) => t.stop());
       if (!alive.current || id !== epoch.current || document.hidden) return;
-      if (mode === 'intro') setGranted(true);
-      else beginVoice();
+      beginVoice();
     } catch {
       if (alive.current && id === epoch.current)
         setError(
@@ -439,14 +449,9 @@ export function GuidedSetup({ name, guest = false }: { name: string; guest?: boo
               clear them in Profile.
             </p>
           )}
-          {granted && (
-            <p className="z-granted" role="status">
-              Microphone allowed. Sira is ready to meet you.
-            </p>
-          )}
           <footer className="z-permission-footer">
-            <Button disabled={busy} onClick={() => (granted ? beginVoice() : void start())}>
-              {busy ? 'Connecting…' : granted ? 'Continue' : 'Allow microphone'}
+            <Button disabled={busy} onClick={() => void start()}>
+              {busy ? 'Connecting…' : 'Allow microphone'}
             </Button>
             <button className="z-auth-link" disabled={busy} onClick={switchToText}>
               Use text instead

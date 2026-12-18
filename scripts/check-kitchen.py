@@ -9,6 +9,7 @@ with sync_playwright() as p:
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.goto(os.getenv('BASE_URL','http://localhost:3000/'))
         page.locator('main[aria-busy=false]').wait_for()
+        page.get_by_role('button', name='Not now',exact=True).click()
 
         def click(label):
             page.get_by_role('button', name=label, exact=True).first.click()

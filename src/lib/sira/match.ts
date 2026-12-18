@@ -52,9 +52,15 @@ export function pantryHits(d: Dish, items: string[]) {
   );
 }
 export function portions(s: string) {
-  const match = s.match(
-    /(?:for|serve|serves|serving)\s+(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b|(\d+)\s*(?:people|servings|portions)/i,
-  );
+  const match = s
+    .replace(/(?:set |change )?(?:servings|portions) (?:to |for )?/, 'for ')
+    .replace(
+      /(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) (?:people|servings|portions)/,
+      'for $1',
+    )
+    .match(
+      /(?:for|serve|serves|serving)\s+(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b|(\d+)\s*(?:people|servings|portions)/i,
+    );
   const value = match?.[1] ?? match?.[2] ?? '';
   const n =
     Number(value) ||

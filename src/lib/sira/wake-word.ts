@@ -102,6 +102,10 @@ export function startWakeListener({
           .split(/\s+/);
         heard = isWakeWord(speech.slice(0, 2).join(' '));
         command = speech.slice(2).join(' ');
+        if (/^(mute|stop listening|microphone off|सुनना बंद करो)$/i.test(speech.join(' '))) {
+          heard = true;
+          command = 'mute';
+        }
       }
     };
     current.onerror = (e) => {

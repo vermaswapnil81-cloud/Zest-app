@@ -9,6 +9,7 @@ with sync_playwright() as p:
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.goto(os.getenv('BASE_URL', 'http://localhost:3000/'))
     page.locator('main[aria-busy=false]').wait_for()
+    page.get_by_role('button', name='Not now',exact=True).click()
     with page.expect_response(lambda r: 'potion-base' in r.url and r.ok):
         page.get_by_role('button', name='Talk to Sira').click()
 

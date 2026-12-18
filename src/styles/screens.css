@@ -964,3 +964,150 @@
   max-width: 62%;
   font-size: 15px;
 }
+.zk dialog.voiceWelcome {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  background: var(--color-canvas);
+  color: #3a1b0b;
+  width: min(440px, 94%);
+  max-width: 100%;
+  padding: 0;
+  max-height: 96dvh;
+  border-radius: 32px;
+  border: none;
+}
+.zk .voiceIntro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 24px 26px 18px;
+  gap: 15px;
+}
+.zk .voiceIntro .z-brand {
+  width: 128px;
+  margin: auto;
+  height: 85px;
+}
+.zk .voiceMark {
+  width: clamp(96px, 16dvh, 140px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ff8a36;
+  color: #2c1507;
+  margin: 16px 0 10px;
+  box-shadow: 0 0 0 9px #ff8a361c;
+}
+.zk .voiceIntro h1 {
+  font: 700 28px/1.1 var(--font-display);
+  letter-spacing: -0.04em;
+}
+.zk .voiceIntro p {
+  max-width: 315px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.zk .voiceIntro .privacy,
+.zk .voiceIntro .example {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  text-align: left;
+  width: 100%;
+  line-height: 1.4;
+}
+.zk .voiceIntro .privacy {
+  color: #724c34;
+  font-size: 15px;
+  padding: 0 4px;
+}
+.zk .voiceIntro .example {
+  background: #fff6ea;
+  border-radius: 18px;
+  border: 1px solid #ffb57c;
+  padding: 12px 16px;
+  margin: 6px 0;
+  font-size: 14px;
+}
+.zk .voiceIntro .example strong {
+  display: block;
+  font-size: 16px;
+}
+.zk .voiceIntro .example svg {
+  color: #c25004;
+}
+.zk .voiceIntro .voiceDecide {
+  width: 100%;
+  display: grid;
+  gap: 6px;
+  padding-top: 16px;
+  margin-top: auto;
+}
+.zk .voiceIntro .primary {
+  height: 57px;
+  border-radius: 40px;
+}
+.zk .voiceIntro .text {
+  justify-content: center;
+  min-height: 42px;
+}
+.zk .foodNotice {
+  margin: 0 auto 14px;
+  font-size: 14px;
+  line-height: 1.4;
+  padding: 10px 14px;
+  text-align: left;
+  background: #fff6ea;
+  border-radius: 14px;
+}
+@media (max-width: 560px) {
+  .zk dialog.voiceWelcome {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+  .zk .voiceIntro {
+    min-height: 100dvh;
+    padding: calc(30px + env(safe-area-inset-top)) 23px calc(12px + env(safe-area-inset-bottom));
+    gap: clamp(10px, 2.3dvh, 22px);
+  }
+  .zk .voiceIntro .z-brand {
+    margin: 0 auto 1.6dvh;
+  }
+}
+.zk .voiceMark svg {
+  width: 40px;
+  height: 40px;
+}
+.zk .voiceIntro .z-brand-layer {
+  animation: none;
+  opacity: 1;
+}
+@media (max-height: 750px) {
+  .zk .voiceIntro {
+    padding: 18px 18px max(env(safe-area-inset-bottom), 8px);
+    gap: 10px;
+  }
+  .zk .voiceIntro .z-brand {
+    width: 106px;
+    height: 71px;
+    margin: 0 auto;
+  }
+  .zk .voiceMark {
+    margin: 7px 0;
+    width: 80px;
+  }
+  .zk .voiceIntro p {
+    font-size: 15px;
+  }
+  .zk .voiceIntro .voiceDecide {
+    padding-top: 4px;
+  }
+  .zk .voiceIntro .example {
+    padding: 8px 12px;
+  }
+}

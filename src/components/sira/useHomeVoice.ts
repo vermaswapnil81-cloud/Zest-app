@@ -104,7 +104,7 @@ export function useHomeVoice(
     const id = epoch.current;
     if (!active.current || !alive.current || document.hidden) return;
     if (!('speechSynthesis' in window)) {
-      fail('Voice playback is unavailable. Use text commands.');
+      next();
       return;
     }
     const u = new SpeechSynthesisUtterance(text);
@@ -119,7 +119,8 @@ export function useHomeVoice(
         timer.current = null;
       }
       if (!ok) {
-        fail('Voice playback stopped. Enable Sira again or use text.');
+        window.speechSynthesis?.cancel();
+        next();
         return;
       }
       timer.current = setTimeout(() => {
@@ -219,7 +220,7 @@ export function useHomeVoice(
       fail('Unable to start listening. Try again.');
     }
   }
-  async function start(askPermission = true) {
+  async function start(askPermission = true, greeting?: string) {
     if (active.current) return;
     clear();
     const id = epoch.current;
@@ -228,7 +229,7 @@ export function useHomeVoice(
     try {
       const w = window as unknown as { SpeechRecognition?: Ctor; webkitSpeechRecognition?: Ctor };
       if (!w.SpeechRecognition && !w.webkitSpeechRecognition) throw Error('unsupported');
-      if (!('speechSynthesis' in window)) throw Error('unsupported');
+
       if (askPermission) {
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: { echoCancellation: true, noiseSuppression: true },
@@ -238,7 +239,8 @@ export function useHomeVoice(
       if (id !== epoch.current || !alive.current || document.hidden) return;
       active.current = true;
       setEnabled(true);
-      listen();
+      if (greeting) speak(greeting, listen);
+      else listen();
     } catch (err) {
       if (id === epoch.current && alive.current)
         fail(

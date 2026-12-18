@@ -15,3 +15,20 @@ assert.equal(eligibleRecipes({...p,allergyStatus:'unknown'}).length,0);
 assert.equal(eligibleRecipes({...p,exclusions:'onion'}).length,0);
 assert.equal(eligibleRecipes(null).length,0);
 console.log('PASS: home command routing, greeting and conservative recipe filtering (unit tests only).');
+
+const {filterRecipes}=await load('src/lib/recipes/preferences.ts');
+const {dishes}=await load('src/lib/recipes/catalog.ts');
+const pending={...p,diet:'unknown',allergyStatus:'unknown'};
+assert.equal(filterRecipes(dishes,pending,false).catalog.length,dishes.length);
+const filtered=filterRecipes(dishes,{...p,diet:'vegetarian',allergyStatus:'specified',
+    allergies:'Milk and peanuts',exclusions:'I avoid mushrooms and onions'},false);
+assert.ok(filtered.catalog.length>1 && filtered.check);
+assert.deepEqual(filtered.unknown,[]);
+for(const dish of filtered.catalog){
+  assert.notEqual(dish.diet,'Egg');
+  assert.doesNotMatch([dish.title,dish.allergens,...dish.ingredients].join(' '),/paneer|peanut|milk|onion|mushroom|yogurt|cheese/i);
+}
+assert.ok(filterRecipes(dishes,{...p,exclusions:'unknownfood'},false).unknown.includes('unknownfood'));
+assert.ok(filterRecipes(dishes,pending,true).catalog.every(d=>d.diet==='Vegan'));
+assert.equal(filterRecipes(dishes,{...pending,exclusions:'salt'},false).catalog.some(d=>d.ingredients.join(' ').includes('salt')),false);
+console.log('PASS kitchen recommendations with unknown preferences, restricted ingredients and dietary choices');

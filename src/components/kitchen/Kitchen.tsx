@@ -1,4 +1,6 @@
 'use client';
+import { useRouter } from 'next/navigation';
+import { continueVoice, takeVoice } from '@/lib/sira/voice-transition';
 import { useState, useEffect, useRef } from 'react';
 import {
   AudioLines,
@@ -32,8 +34,11 @@ import {
   Sun,
   Flame,
 } from 'lucide-react';
+import { VoiceWelcome } from './VoiceWelcome';
+import { filterRecipes } from '@/lib/recipes/preferences';
 import { MobileHome } from './MobileHome';
-import { Planner, groceries } from './Planner';
+import { listVoice, planVoice, position, describeChoices, bought, voiceExamples } from './voiceActions';
+import { Planner, groceries, useProposal } from './Planner';
 import { Cooking } from './Cooking';
 import {
   dishes,
@@ -88,6 +93,8 @@ type Props = {
   sync?: boolean;
 };
 type Modal =
+  | 'Voice commands'
+  | 'Share recipe'
   | 'Profile'
   | 'Ask Sira'
   | 'Plan a meal'
@@ -113,6 +120,7 @@ export function Kitchen({
   initial,
   sync,
 }: Props) {
+  const router = useRouter();
   const [guestPreferences, setGuestPreferences] = useState<Preferences | null>(null);
   const preferences = userId ? accountPreferences : guestPreferences;
   const key = 'zest-v1-' + (userId || 'guest');
@@ -205,6 +213,7 @@ export function Kitchen({
       localStorage.setItem(key + '-progress', JSON.stringify(next));
     } catch {}
   }
+  const [welcome, setWelcome] = useState(false);
   const [splash, setSplash] = useState(false);
   useEffect(() => {
     let timeout: number | undefined;
@@ -246,16 +255,11 @@ export function Kitchen({
   }, [modal]);
   const timer = useTimer(() => voice.read('Your timer is done'));
   const cook = step >= 0 && !!dish;
-  const limited =
-    (userId || preferences) &&
-    (!preferences ||
-      preferences.allergyStatus !== 'none' ||
-      preferences.exclusions ||
-      preferences.diet === 'unknown');
-  const catalog = dishes
-    .filter((d) => !(data.vegan || preferences?.diet === 'vegan') || d.diet === 'Vegan')
-    .filter((d) => preferences?.diet !== 'vegetarian' || d.diet !== 'Egg');
-  const features = [
+  const { catalog, unknown, check } = filterRecipes(dishes, preferences, data.vegan);
+  const paneerOptions = catalog
+    .filter((d) => ['butter-paneer', 'palak', 'matar'].includes(d.id))
+    .slice(0, 2);
+  const featured = [
     'matar',
     'butter-paneer',
     'palak',
@@ -269,26 +273,48 @@ export function Kitchen({
   ]
     .flatMap((id) => catalog.filter((d) => d.id === id))
     .slice(0, 6);
+  const features = [...featured, ...catalog.filter((d) => !featured.includes(d))].slice(0, 6);
   const hero = features[index % features.length];
+  const example = paneerOptions.length
+    ? 'Something with paneer'
+    : catalog.some((d) => matches(d, 'chickpea'))
+      ? 'Something with chickpeas'
+      : hero
+        ? 'Open ' + hero.title
+        : 'Open my kitchen';
+  const dinnerIdea = catalog.some((d) => d.meal === 'Dinner' && d.minutes <= 20)
+    ? 'A quick dinner for two'
+    : 'Recommend a recipe';
   const quick = catalog.filter((d) => d.minutes <= 20 && d !== hero).slice(0, 4);
-  const results = catalog.filter(
-    (d) =>
-      matches(d, query) &&
-      (filter === 'All' ||
-        (filter === filters[1]
-          ? d.minutes <= 20
-          : filter === filters[2]
-            ? difficulty(d) === 'Easy'
-            : d.meal === filter || d.diet === filter)) &&
-      (!stocks || pantryHits(d, data.pantry).length > 0),
-  );
-  if (stocks)
-    results.sort((a, b) => pantryHits(b, data.pantry).length - pantryHits(a, data.pantry).length);
-  if (sort) results.sort((a, b) => a.minutes - b.minutes);
+  function findResults(query: string, filter: string, stocks: boolean, sort: boolean) {
+    const results = catalog.filter(
+      (d) =>
+        matches(d, query) &&
+        (filter === 'All' ||
+          (filter === filters[1]
+            ? d.minutes <= 20
+            : filter === filters[2]
+              ? difficulty(d) === 'Easy'
+              : d.meal === filter || d.diet === filter)) &&
+        (!stocks || pantryHits(d, data.pantry).length > 0),
+    );
+    if (stocks)
+      results.sort((a, b) => pantryHits(b, data.pantry).length - pantryHits(a, data.pantry).length);
+    if (sort) results.sort((a, b) => a.minutes - b.minutes);
+    return results;
+  }
+  const results = findResults(query, filter, stocks, sort);
   const today = day();
   const pickedDate = date || today;
   const monday = -((new Date().getDay() + 6) % 7);
   const days = Array.from({ length: 7 }, (_, i) => day(monday + week * 7 + i));
+  const proposal = useProposal(days, data.plan, catalog, data.pantry, (plan) => update({ plan }));
+  const mealChoices = (meal: string) =>
+    [...catalog].sort((a, b) => Number(b.meal === meal) - Number(a.meal === meal));
+  function selectDate(target: string) {
+    setDate(target);
+    setWeek(Math.floor((Date.parse(target) - Date.parse(day(monday))) / 604800000));
+  }
   const plan = data.plan.filter((m) => m.date === pickedDate);
   const close = () => setModal('');
   const home = !dish && tab === 'sira';
@@ -326,6 +352,7 @@ export function Kitchen({
       const dest = tabs.find((t) => t[0] === view)?.[0] ?? 'sira';
       const recipe = lookup(id);
       setTab(dest);
+      proposal.setProposed(null);
       setDish(recipe);
       setStep(
         recipe &&
@@ -342,6 +369,11 @@ export function Kitchen({
       window.scrollTo(0, 0);
     };
     route();
+    try {
+      setWelcome(sessionStorage.getItem('zest-skip-mic') !== 'yes');
+    } catch {
+      setWelcome(true);
+    }
     setReady(true);
     window.addEventListener('hashchange', route);
     return () => window.removeEventListener('hashchange', route);
@@ -375,6 +407,7 @@ export function Kitchen({
     if (location.hash !== hash) history[replace ? 'replaceState' : 'pushState'](null, '', hash);
     if (dish !== d) setPrep([]);
     setIdeas([]);
+    proposal.setProposed(null);
     if (!d) {
       setSuggested(undefined);
       setCandidates([]);
@@ -469,7 +502,24 @@ export function Kitchen({
     const s = normalizeCommand(text);
     const intent = homeIntent(s);
     const current = dish ?? suggested;
-    const n = portions(s) ?? (dish ? servings : count);
+    const resize = s.match(/^(increase|decrease|double|halve) (?:the )?(?:servings|portions|recipe)$/);
+    const initialCount = dish ? servings : count;
+    const size = resize
+      ? Math.max(
+          1,
+          Math.min(
+            12,
+            Math.round(
+              resize[1] === 'double'
+                ? initialCount * 2
+                : resize[1] === 'halve'
+                  ? initialCount / 2
+                  : initialCount + (resize[1] === 'increase' ? 1 : -1),
+            ),
+          ),
+        )
+      : portions(s);
+    const n = size ?? initialCount;
     const last = turns.at(-1);
     if (intent.kind === 'repeat')
       return {
@@ -481,6 +531,254 @@ export function Kitchen({
     if (intent.kind === 'mute') return { reply: 'Microphone off.', mode: 'mute' as const };
     if (intent.kind === 'sleep')
       return { reply: 'Say Hey Sira when you need me.', mode: 'standby' as const };
+    if (
+      /^(?:what can i say|what can you do|commands|voice commands|show commands|voice help|help with commands)$/.test(
+        s,
+      )
+    ) {
+      setModal('Voice commands');
+      return {
+        reply: cook
+          ? 'Say next step, repeat, set a timer, or I’m stuck. Say close to keep cooking.'
+          : 'Try search for noodles, plan my week, open saved recipes, or read my shopping list. Say close to go back.',
+      };
+    }
+    if (modal === 'Add a recipe') {
+      const options = mealChoices(slot);
+      const choice = options[position(s)] ?? options.find((d) => s === d.title.toLowerCase());
+      if (choice) {
+        schedule(choice, 2);
+        return {
+          reply: 'Added ' + choice.title + ' for ' + slot + ' on ' + dateLabel(pickedDate) + '.',
+        };
+      }
+      if (/^(read|list|show)( the)? (choices|options|recipes)$/.test(s))
+        return { reply: describeChoices(options) };
+    }
+    if (dish && modal === 'Plan a meal') {
+      const meal = slots.find((meal) => meal.toLowerCase() === s);
+      if (meal) {
+        setSlot(meal);
+        return { reply: meal + ' selected. Say add to plan.' };
+      }
+      if (s === 'tomorrow' || s === 'today') {
+        selectDate(day(s === 'tomorrow' ? 1 : 0));
+        return { reply: s + ' selected. Say breakfast, lunch, dinner or add to plan.' };
+      }
+      if (/^(?:add to plan|confirm|confirm meal|replace existing meal)$/.test(s)) {
+        if (plan.some((m) => m.slot === slot) && s !== 'replace existing meal')
+          return { reply: 'There’s already a meal here. Say replace existing meal or cancel.' };
+        schedule(dish, servings);
+        return { reply: 'Added ' + dish.title + ' for ' + slot + ' on ' + dateLabel(pickedDate) + '.' };
+      }
+    }
+    if (dish && /^(?:plan a meal|add to plan|plan this meal)$/.test(s)) {
+      setSlot(dish.meal);
+      setModal('Plan a meal');
+      return {
+        reply:
+          dateLabel(pickedDate) + ', ' + dish.meal + '. Say tomorrow, choose a meal, or say confirm.',
+      };
+    }
+    if (!dish && tab === 'meal-plan' && !proposal.proposed) {
+      const meal = slots.find(
+        (meal) => s === 'add ' + meal.toLowerCase() || s === 'add a recipe for ' + meal.toLowerCase(),
+      );
+      if (meal) {
+        if (plan.some((m) => m.slot === meal))
+          return { reply: 'That meal is already planned. Say remove ' + meal + ' first.' };
+        setSlot(meal);
+        setModal('Add a recipe');
+        return { reply: describeChoices(mealChoices(meal)) };
+      }
+    }
+    const planner = planVoice(s, {
+      data,
+      update,
+      proposal,
+      days,
+      date: pickedDate,
+      shop,
+      open,
+      onPlan: tab === 'meal-plan' && !dish,
+      show: () => navigate('meal-plan'),
+      pick: selectDate,
+    });
+    if (planner) return { reply: planner };
+    if (/^(cancel|dismiss|close|go back|back|previous)$/.test(s) && modal) {
+      close();
+      return { reply: 'Closed.' };
+    }
+    if (
+      /^(go back|back|previous|back to recipes|exit recipe|close recipe)$/.test(s) &&
+      (!cook || s.includes('recipe'))
+    ) {
+      if (ideas.length) {
+        setIdeas([]);
+        setSuggested(undefined);
+        setCandidates([]);
+      } else navigate(dish ? tab : 'sira');
+      return { reply: dish ? 'Back to recipes.' : 'Back to Sira.' };
+    }
+    if (
+      /^(?:open |show |view |go to |read )?(?:my )?(saved|bookmarks|favorites|favourites|cooked|history|cooking history)( recipes| dishes)?$/.test(
+        s,
+      )
+    ) {
+      const saved = !/history|cooked/.test(s);
+      kitchen(saved ? 0 : 3);
+      const items = (saved ? data.saved : data.cooked).map((id) => lookup(id)!);
+      return {
+        reply: items.length
+          ? describeChoices(items)
+          : saved
+            ? 'You haven’t saved a recipe yet.'
+            : 'No cooked recipes yet.',
+      };
+    }
+    if (/^(?:open |show )?(?:voice chat|chat|ask sira)$/.test(s)) {
+      setModal('Ask Sira');
+      return { reply: 'What do you need help with?' };
+    }
+    if (s === 'new chat') {
+      setTurns([]);
+      setIdeas([]);
+      setSuggested(undefined);
+      setCandidates([]);
+      setCount(2);
+      setSource('');
+      setDraft('');
+      return { reply: 'Ready for a new question.' };
+    }
+    if (/^(?:call me|change my name to|my name is) /.test(s) && !name) {
+      const label = s
+        .replace(/^(?:call me|change my name to|my name is) /, '')
+        .trim()
+        .slice(0, 32)
+        .replace(/^./, (c) => c.toUpperCase());
+      if (label) {
+        update({ name: label });
+        close();
+        return { reply: 'Hi ' + label + '.' };
+      }
+    }
+    if (/^(?:open |edit |update |change )?(?:cooking |my )?preferences$/.test(s)) {
+      if (voice.enabled) {
+        continueVoice('preferences');
+        voice.off();
+      }
+      router.push('/welcome');
+      return { reply: 'Opening preferences.' };
+    }
+    if (s === 'sign in' || s === 'log in') {
+      if (canSignIn && !userId) location.assign('/auth');
+      return {
+        reply: userId ? 'You’re already signed in.' : 'Use the secure sign-in page to continue.',
+      };
+    }
+    if (/^(?:show |turn on )?vegan only$|^turn off vegan (?:only|filter)$/.test(s)) {
+      if (preferences?.diet === 'vegan')
+        return { reply: 'You selected vegan during setup. Say update preferences to change it.' };
+      const vegan = !s.includes('off');
+      update({ vegan });
+      setIndex(0);
+      explore();
+      return { reply: vegan ? 'Showing vegan recipes.' : 'Vegan filter off.' };
+    }
+    if (/^(?:add|extend)(?: the timer by)? (?:one|a|1) minute$/.test(s) && timer.remaining) {
+      timer.start(timer.remaining + 60);
+      return { reply: 'Added a minute.' };
+    }
+    if (/^(?:share|copy)(?: this| the)? (?:recipe|link|recipe link)$/.test(s) && dish) {
+      setModal('Share recipe');
+      return { reply: 'The recipe link is ready. Tap share to choose where to send it.' };
+    }
+    if (
+      current &&
+      /^(?:unsave|remove from saved|remove bookmark)( this| it| recipe| this recipe)?$/.test(s)
+    ) {
+      if (data.saved.includes(current.id)) save(current);
+      return { reply: current.title + ' is no longer saved.' };
+    }
+    if (dish && /^(?:read|show|list)(?: the| all)? (?:method|instructions|steps)$/.test(s))
+      return { reply: dish.steps.join(' ') };
+    if (dish && /^(?:jump to |go to |show |read )?step /.test(s)) {
+      const target = position(s.replace(/^(jump to |go to |read |show )?step /, ''));
+      if (!dish.steps[target]) return { reply: 'Choose a step from 1 to ' + dish.steps.length + '.' };
+      navigate(tab, dish, servings, target, cook);
+      return { reply: dish.steps[target] };
+    }
+    const listReply = listVoice(s, {
+      data,
+      update,
+      dish,
+      servings,
+      shop,
+      prep,
+      setPrep,
+      pantry: tab === 'kitchen' && section === 2,
+    });
+    if (listReply) return { reply: listReply };
+    const choose = position(s);
+    if (!dish && choose >= 0) {
+      const collection = ideas.length
+        ? ideas
+        : tab === 'explore'
+          ? results
+          : tab === 'kitchen' && (section === 0 || section === 3)
+            ? (section === 0 ? data.saved : data.cooked).map((id) => lookup(id)!)
+            : features;
+      const selected = collection[choose];
+      if (selected) {
+        open(selected, n);
+        return { reply: selected.title + '. Say start cooking to begin.' };
+      }
+      return { reply: 'Choose a number from the list. ' + describeChoices(collection) };
+    }
+    if (!dish && /^(read|list|show)( the)? (results|choices|options)$/.test(s))
+      return { reply: describeChoices(ideas.length ? ideas : tab === 'explore' ? results : features) };
+    const search = s.match(
+      /^(?:search(?: for)?|find(?: me)?(?: recipes? (?:with|for))?|show(?: me)? recipes? (?:with|for)|look for) (.+)$/,
+    );
+    const category = s.match(
+      /^(?:show |find |filter by |open |show me )?(all|quick|breakfast|lunch|dinner|vegan|beginner(?: friendly|-friendly)?)(?: recipes| dishes| meals)?$/,
+    );
+    const byStock =
+      /^(?:find recipes(?: from my pantry)?|show pantry recipes|cook from (?:my )?pantry|pantry matches)$/.test(
+        s,
+      );
+    if (
+      search ||
+      category ||
+      byStock ||
+      s === 'clear filters' ||
+      s === 'reset filters' ||
+      s === 'sort by time' ||
+      s === 'shortest time first'
+    ) {
+      const shortest = /sort by time|shortest time first/.test(s);
+      const q = shortest
+        ? query
+        : category || byStock
+          ? ''
+          : (search?.[1].replace(/^recipes? (?:with|for) /, '') ?? '');
+      const f = shortest
+        ? filter
+        : category?.[1].startsWith('beginner')
+          ? filters[2]
+          : (filters.find((v) => v.toLowerCase() === category?.[1]) ?? 'All');
+      const fromPantry = shortest ? stocks : byStock;
+      const found = findResults(q, f, fromPantry, shortest);
+      explore(q, f);
+      setStocks(fromPantry);
+      setSort(shortest);
+      return {
+        reply:
+          byStock && !data.pantry.length
+            ? 'Your pantry is empty. Try saying add rice to my pantry.'
+            : describeChoices(found),
+      };
+    }
     if (/^(test|check)( my| the)? (mic|microphone)$/.test(s))
       return { reply: 'I can hear you. Say something with paneer, or ask for a quick dinner.' };
     const listCommand = s.match(/^add (.{1,80}?) to (?:my |the )?(pantry|shopping list)$/);
@@ -538,7 +836,7 @@ export function Kitchen({
           'Planned ' + current.title + ' for ' + meal.toLowerCase() + ' on ' + dateLabel(target) + '.',
       };
     }
-    if (!dish && home && !ideas.length && /^(next|previous)( recipe)?$/.test(s)) {
+    if (!dish && home && !ideas.length && hero && /^(next|previous)( recipe)?$/.test(s)) {
       const i = (index + (s.startsWith('next') ? 1 : -1) + features.length) % features.length;
       setIndex(i);
       return { reply: features[i].title + '. Say try this recipe to open it.' };
@@ -548,6 +846,13 @@ export function Kitchen({
       if (target) {
         open(target, n);
         return { reply: target.title + '. Say start cooking to begin.' };
+      }
+    }
+    if (!dish) {
+      const chosen = catalog.find((d) => d.title.toLowerCase() === s);
+      if (chosen) {
+        open(chosen, n);
+        return { reply: chosen.title + '. Say start cooking to begin.' };
       }
     }
     if (intent.kind === 'profile') {
@@ -560,9 +865,16 @@ export function Kitchen({
       else navigate(intent.tab);
       return { reply: 'Opening ' + tabs.find((t) => t[0] === intent.tab)?.[1] + '.' };
     }
-    if (!dish && home && !ideas.length && s === 'try this recipe' && !limited) {
-      open(hero, n);
-      return { reply: hero.title + '. Say start cooking to begin.' };
+    if (
+      !dish &&
+      !suggested &&
+      /^(?:try this recipe|open this recipe|start cooking|cook this|read this recipe)$/.test(s)
+    ) {
+      const choice = home ? hero : tab === 'explore' ? results[0] : undefined;
+      if (!choice) return { reply: 'Choose a recipe first. Try saying search for noodles.' };
+      const start = s === 'start cooking' || s === 'cook this';
+      navigate(tab, choice, n, start ? 0 : -1);
+      return { reply: choice.title + '. ' + (start ? choice.steps[0] : 'Say start cooking to begin.') };
     }
     if (ideas.length) {
       const picked = /^(1|one|first|number one|first one)$/.test(s)
@@ -575,19 +887,21 @@ export function Kitchen({
         return { reply: picked.title + '. Say start cooking to begin.' };
       }
     }
-    if (
-      !dish &&
-      !limited &&
-      /^(something with paneer|paneer|पनीर)$/.test(s) &&
-      catalog.some((d) => d.id === 'butter-paneer')
-    ) {
-      const options = [lookup('butter-paneer')!, lookup('palak')!];
+    if (!dish && /^(something with paneer|paneer|पनीर)$/.test(s) && paneerOptions.length === 2) {
+      const options = paneerOptions;
       setIdeas(options);
       setSuggested(options[0]);
       setCandidates(options.slice(1));
       if (matchMedia('(max-width:820px)').matches && home) close();
       else setModal('Ask Sira');
-      return { reply: 'Here are two ideas. Say one for paneer butter masala, or two for palak paneer.' };
+      return {
+        reply:
+          'Here are two ideas. Say one for ' +
+          options[0].title +
+          ', or two for ' +
+          options[1].title +
+          '.',
+      };
     }
     if (/^(pause|resume)( the| my)? timer$/.test(s)) {
       if (!timer.remaining) return { reply: 'No timer is running.' };
@@ -628,7 +942,7 @@ export function Kitchen({
     }
     if (
       dish &&
-      /^(next( step)?|continue|start( cooking)?|previous( step)?|back|finish cooking)$/.test(s)
+      /^(next( step)?|continue|start( cooking)?|previous( step)?|go back|back|finish cooking)$/.test(s)
     ) {
       if (step >= 0 && /^start/.test(s)) return { reply: dish.steps[step] };
       if (/finish/.test(s) && step !== dish.steps.length - 1)
@@ -659,9 +973,14 @@ export function Kitchen({
       timer.start(0);
       return { reply: 'Timer stopped.' };
     }
-    if (dish && /^(ingredients|list ingredients|what ingredients do i need)$/.test(s))
+    if (
+      dish &&
+      /^(ingredients|list ingredients|read the ingredients|show ingredients|what ingredients do i need)$/.test(
+        s,
+      )
+    )
       return { reply: 'For ' + servings + ', you need ' + scaled(dish, servings).join(', ') + '.' };
-    if (current && portions(s) && !/recipe|breakfast|lunch|dinner/.test(s)) {
+    if (current && size && (resize || !/recipe|breakfast|lunch|dinner/.test(s))) {
       if (dish) {
         setServings(n);
         window.history.replaceState(
@@ -693,7 +1012,7 @@ export function Kitchen({
       /too |how (do|can|much|long|many)|ingredients|fix|burn|salty|stuck|problem|thicken|watery|soggy|bland|sour|why|step/.test(
         s,
       );
-    if (!limited && !wantsHelp && (!dish || other.test(s) || /suggest|recommend/.test(s))) {
+    if (!wantsHelp && (!dish || other.test(s) || /suggest|recommend/.test(s))) {
       const options = other.test(s)
         ? candidates.filter((x) => catalog.includes(x) && x !== current)
         : recommend(s, catalog, data.pantry, model);
@@ -706,6 +1025,8 @@ export function Kitchen({
         setSource('Sira · Recipe finder');
         return {
           reply:
+            found.title +
+            '. ' +
             found.summary +
             ' Ready in ' +
             found.minutes +
@@ -724,11 +1045,6 @@ export function Kitchen({
             'I couldn’t match your pantry. Add ingredients like rice or tomato in My Kitchen, then try again.',
         };
     }
-    if (limited && !current && !wantsHelp)
-      return {
-        reply:
-          'Recommendations are paused for your saved restrictions. You can review the full ingredients in Explore or ask me a cooking question.',
-      };
     const history = turns.slice(-3).map(({ question, reply }) => ({ question, reply }));
     if (device && ai) {
       try {
@@ -757,6 +1073,38 @@ export function Kitchen({
     return { reply: guide(question, current, Math.max(0, step), n, model) };
   }
   const voice = useHomeVoice(command, preferences?.language ?? 'en-IN');
+  function skipMic() {
+    if (voice.state === 'connecting') voice.off();
+    try {
+      sessionStorage.setItem('zest-skip-mic', 'yes');
+    } catch {}
+    setWelcome(false);
+  }
+  function beginVoice() {
+    try {
+      sessionStorage.removeItem('zest-skip-mic');
+    } catch {}
+    close();
+    void voice.start(
+      true,
+      dish
+        ? 'Ready for ' +
+            dish.title +
+            '. Say ' +
+            (cook ? 'repeat or next step.' : 'read ingredients or start cooking.')
+        : 'Hi, I’m Sira. What are we cooking today?',
+    );
+  }
+  useEffect(() => {
+    if (!ready) return;
+    if (takeVoice('kitchen')) {
+      setWelcome(false);
+      void voice.start(false, 'Welcome back. What are we cooking today?');
+    }
+  }, [ready]);
+  useEffect(() => {
+    if (voice.enabled || voice.error) setWelcome(false);
+  }, [voice.enabled, voice.error]);
   useEffect(() => {
     if (voice.error) setModal('Ask Sira');
   }, [voice.error]);
@@ -874,17 +1222,12 @@ export function Kitchen({
   const questions = dish
     ? ['Help with this step', 'What ingredients do I need?', 'It’s too salty']
     : modal === 'Ask Sira' && ideas.length
-      ? ['Paneer butter masala', 'Palak Paneer']
+      ? ideas.map((d) => d.title)
       : modal === 'Ask Sira' && suggested
         ? ['Start cooking', 'Another option', 'Ingredients for four']
         : modal === 'Ask Sira'
           ? ['Dinner in 20 minutes', 'Use my pantry', 'My sauce is too salty']
-          : [
-              'A quick dinner for two',
-              features.some((d) => d.id === 'matar')
-                ? 'Something with paneer'
-                : 'Something with chickpeas',
-            ];
+          : [dinnerIdea, example];
   const prompts = (
     <div className="row wrap prompts">
       {questions.map((q, i) => (
@@ -897,6 +1240,14 @@ export function Kitchen({
   );
   return (
     <main className="zk" data-view={cook ? 'cook' : dish ? 'recipe' : tab} aria-busy={!ready || splash}>
+      {ready && !splash && welcome && !voice.error && (
+        <VoiceWelcome
+          enable={beginVoice}
+          skip={skipMic}
+          busy={voice.state === 'connecting'}
+          example={dish ? (cook ? 'Read step' : 'Start cooking') : example}
+        />
+      )}
       {splash && (
         <button className="launch" onClick={() => setSplash(false)} aria-label="Open Zest">
           <BrandLogo />
@@ -957,11 +1308,21 @@ export function Kitchen({
         </button>
       )}
       <div className="shell content">
-        {limited && (
-          <p className="panel">
-            Personal recommendations are paused. These recipes are unscreened. Check every ingredient
-            against your dietary restrictions.
+        {dish && !catalog.includes(dish) ? (
+          <p className="foodNotice" role="alert">
+            This dish is outside your food preferences. Review all ingredients before cooking.
           </p>
+        ) : (
+          check &&
+          !cook && (
+            <p className="foodNotice">
+              {unknown.length ? 'Some restrictions could not be matched. ' : ''}Check ingredients, labels
+              and cross-contact before cooking.{' '}
+              <a href="/welcome">
+                <u>Review preferences</u>
+              </a>
+            </p>
+          )
         )}
         {cook && dish ? (
           <Cooking
@@ -980,6 +1341,17 @@ export function Kitchen({
               else setModal('Set timer');
             }}
           />
+        ) : home && !hero ? (
+          <div className="panel stack">
+            <h2>No recipes match these preferences yet</h2>
+            <p>Review your filters or ask Sira for a cooking tip.</p>
+            <a className="primary" href="/welcome">
+              Review preferences
+            </a>
+            <button className="pill" onClick={mic}>
+              Voice commands
+            </button>
+          </div>
         ) : home ? (
           <>
             <MobileHome
@@ -992,9 +1364,14 @@ export function Kitchen({
               status={voiceLabels[voice.state]}
               mic={mic}
               open={open}
-              limited={!!limited}
+              example={example}
+              dinnerIdea={dinnerIdea}
               ideas={ideas}
-              dismiss={() => setIdeas([])}
+              dismiss={() => {
+                setIdeas([]);
+                setSuggested(undefined);
+                setCandidates([]);
+              }}
             />
             <div className="hero">
               <section className="companion">
@@ -1025,7 +1402,7 @@ export function Kitchen({
                 <img key={hero.id} src={photo(hero)} alt={hero.title} draggable={false} />
                 <div className="between top">
                   <span className="pill">
-                    <Flame /> {limited ? 'From the catalog' : 'Dinner inspiration'}
+                    <Flame /> {hero.meal + ' inspiration'}
                   </span>
                   {bookmark(hero)}
                 </div>
@@ -1244,8 +1621,7 @@ export function Kitchen({
                 changeWeek={changeWeek}
                 setDate={setDate}
                 meals={data.plan}
-                catalog={catalog}
-                pantry={data.pantry}
+                proposal={proposal}
                 update={(plan) => update({ plan })}
                 add={(s) => {
                   setSlot(s);
@@ -1253,7 +1629,7 @@ export function Kitchen({
                 }}
                 open={open}
                 shop={shop}
-                limited={!!limited}
+                limited={!catalog.some((d) => d.meal !== 'Breakfast')}
               />
             ) : (
               <>
@@ -1346,6 +1722,9 @@ export function Kitchen({
                 </form>
               )}
               <small>{status}</small>
+              <button className="pill" onClick={() => setModal('Voice commands')}>
+                Voice commands
+              </button>
               {preferences && (
                 <p>
                   Diet · {preferences.diet.replaceAll('_', ' ')}
@@ -1406,6 +1785,32 @@ export function Kitchen({
                 Privacy & terms
               </a>
             </>
+          ) : modal === 'Voice commands' ? (
+            <>
+              <p>After a pause, say “Hey Sira” before your command.</p>
+              {voiceExamples.map(([group, ...examples]) => (
+                <div key={group}>
+                  <strong>{group}</strong>
+                  <p>{examples.join(' · ')}</p>
+                </div>
+              ))}
+              <button className="primary" onClick={voice.enabled ? close : beginVoice}>
+                {voice.enabled ? 'Done' : 'Enable microphone'}
+              </button>
+            </>
+          ) : modal === 'Share recipe' && dish ? (
+            <>
+              <input
+                aria-label="Recipe link"
+                readOnly
+                className="field"
+                onFocus={(e) => e.target.select()}
+                value={location.origin + '/#explore/' + dish.id + '/' + servings}
+              />
+              <button className="primary" onClick={() => share(dish)}>
+                Share
+              </button>
+            </>
           ) : modal === 'Enable voice' ? (
             <>
               <p>
@@ -1416,12 +1821,14 @@ export function Kitchen({
                 className="primary"
                 disabled={checkingMic}
                 onClick={() => {
-                  close();
-                  void voice.start();
+                  beginVoice();
                 }}
               >
                 <Mic />
                 Enable microphone
+              </button>
+              <button className="text" onClick={() => setModal('Voice commands')}>
+                What can I say?
               </button>
               <MicCheck onBusy={setCheckingMic} />
               {aiChoice}
@@ -1522,10 +1929,7 @@ export function Kitchen({
                 value={pickedDate}
                 onChange={(e) => {
                   if (e.target.value) {
-                    setDate(e.target.value);
-                    setWeek(
-                      Math.floor((Date.parse(e.target.value) - Date.parse(day(monday))) / 604800000),
-                    );
+                    selectDate(e.target.value);
                   }
                 }}
               />
@@ -1548,15 +1952,13 @@ export function Kitchen({
               <p>
                 {slot} · {dateLabel(pickedDate)} · 2 servings
               </p>
-              {[...catalog]
-                .sort((a, b) => Number(b.meal === slot) - Number(a.meal === slot))
-                .map((d) => (
-                  <button key={d.id} className="line" onClick={() => schedule(d, 2)}>
-                    <img alt="" src={photo(d)} />
-                    {d.title}
-                    <Plus />
-                  </button>
-                ))}
+              {mealChoices(slot).map((d) => (
+                <button key={d.id} className="line" onClick={() => schedule(d, 2)}>
+                  <img alt="" src={photo(d)} />
+                  {d.title}
+                  <Plus />
+                </button>
+              ))}
             </>
           ) : modal === 'Filters' ? (
             <>
@@ -1656,23 +2058,7 @@ function List({
         </button>
       )}
       {!pantry && data.checked.length > 0 && (
-        <button
-          className="primary"
-          onClick={() =>
-            update({
-              pantry: Array.from(
-                new Set([
-                  ...data.pantry,
-                  ...data.checked.map((i) =>
-                    i.replace(/^\d+(?:\.\d+)?\s+(?:(?:g|ml|tbsp|tsp)\s+)?/i, ''),
-                  ),
-                ]),
-              ),
-              shopping: list.filter((i) => !data.checked.includes(i)),
-              checked: [],
-            })
-          }
-        >
+        <button className="primary" onClick={() => update(bought(data))}>
           Move purchased to pantry
         </button>
       )}
