@@ -1,4 +1,5 @@
 // One migration, safe to repeat. Never replace a table or modify existing user data.
+import {X509Certificate} from 'node:crypto'
 import postgres from 'postgres'
 import {readFile} from 'node:fs/promises'
 const e=process.env
@@ -8,7 +9,12 @@ async function migrate(){
  if(!uri.hostname.endsWith('.supabase.com')&&!uri.hostname.endsWith('.supabase.co'))return
  if(!uri.username.endsWith('.'+e.SUPABASE_PROJECT_REF)&&uri.hostname!=='db.'+e.SUPABASE_PROJECT_REF+'.supabase.co')return
  uri.search=''
- const sql=postgres(uri.toString(),{max:1,connect_timeout:10,prepare:false,ssl:{rejectUnauthorized:true},onnotice:()=>{}})
+ const result=await fetch('https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt',{signal:AbortSignal.timeout(10000)})
+ if(!result.ok){console.log('ZEST_CHECK certificate unavailable',result.status);return}
+ const ca=await result.text()
+ const cert=new X509Certificate(ca)
+ if(!cert.ca||!cert.subject.toLowerCase().includes('supabase')){console.log('ZEST_CHECK invalid CA');return}
+ const sql=postgres(uri.toString(),{max:1,connect_timeout:10,prepare:false,ssl:{ca,rejectUnauthorized:true},onnotice:()=>{}})
  try{
   const migration=await readFile(new URL('../supabase/migrations/202612100001_kitchens.sql',import.meta.url),'utf8')
   await sql.begin(async tx=>{
