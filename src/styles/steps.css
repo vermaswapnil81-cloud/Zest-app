@@ -1,0 +1,376 @@
+.zk {
+  & .lessonHead {
+    margin-bottom: 6px;
+  }
+  & .stepProgress {
+    display: flex;
+    gap: 6px;
+  }
+  & .stepProgress i {
+    flex: 1;
+    height: 6px;
+    border-radius: 6px;
+    background: #efd3b8;
+    overflow: hidden;
+  }
+  & .stepProgress i::before {
+    content: '';
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.38s ease;
+  }
+  & .stepProgress i[data-filled='true']::before {
+    transform: scaleX(1);
+  }
+  & .stepFigure {
+    border-radius: 22px;
+    overflow: hidden;
+    background: var(--paper);
+    margin: 0;
+    box-shadow: 0 4px 12px #723f1810;
+  }
+  & .stepZoom {
+    display: block;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+  & .stepZoom span {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    color: white;
+    background: #2e190ed9;
+    border-radius: 50%;
+  }
+  & .stepArt {
+    width: 100%;
+    aspect-ratio: 40/23;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s;
+    background: #bcd7c9;
+  }
+  & .stepArt.plated {
+    object-fit: contain;
+    padding: 6px;
+  }
+  & .stepFigure figcaption {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    text-align: left;
+    padding: 12px 16px;
+    font: 600 15px/1.3 var(--font-functional);
+  }
+  & .stepFigure figcaption b {
+    white-space: nowrap;
+    color: #9b3d06;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  & dialog[aria-label='Step preview'] {
+    width: min(98vw, 900px);
+    max-height: 96dvh;
+  }
+  & dialog[aria-label='Step preview'] > section {
+    padding: 14px;
+    gap: 12px;
+  }
+  & .stepList li {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  & .stepList button {
+    width: 100%;
+    align-items: flex-start;
+    justify-content: flex-start;
+    text-align: left;
+    font-size: 16px;
+    line-height: 1.4;
+    font-weight: 600;
+    padding: 12px 4px;
+    border-radius: 14px;
+    gap: 14px;
+  }
+  & .stepList .stepArt {
+    width: clamp(84px, 24%, 140px);
+    border-radius: 12px;
+    flex: none;
+  }
+  & .stepList b {
+    display: block;
+    color: #9b3d06;
+    margin-bottom: 3px;
+    font-size: 14px;
+  }
+  & .stepList [aria-current] button {
+    background: #ffdfbd;
+  }
+  & .lesson {
+    min-height: 0;
+  }
+  & .lesson .steps {
+    margin: 4px 0 0;
+  }
+  & .lesson .steps > p {
+    font-size: clamp(20px, 2.2vw, 26px);
+    margin: 16px 0;
+  }
+  & .lesson .guide {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 14px 0;
+    flex: none;
+  }
+  & .lesson .voiceOrb {
+    width: 56px;
+  }
+  & .lesson .voiceOrb svg {
+    width: 24px;
+    height: 24px;
+  }
+  & .lesson .gesture {
+    margin: 0 auto 8px;
+    font-size: 14px;
+    max-width: 420px;
+  }
+  & .lesson .timerChoice button {
+    min-height: 46px;
+  }
+  & .lessonActions {
+    padding-top: 10px;
+  }
+  & .doneDish {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 128px;
+    height: 128px;
+    margin: 22px auto;
+    animation: popIn 0.5s both;
+  }
+  & .doneDish img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #f6be84;
+    box-shadow: 0 8px 22px #7b33051e;
+  }
+  & .doneDish svg {
+    position: absolute;
+    right: -4px;
+    bottom: 0;
+    background: var(--accent);
+    border-radius: 50%;
+    width: 46px;
+    height: 46px;
+    padding: 10px;
+  }
+  & .doneDish i {
+    position: absolute;
+    width: 6px;
+    height: 14px;
+    top: 50%;
+    left: 50%;
+    border-radius: 3px;
+    background: #f68a35;
+    animation: sparks 0.8s 0.12s both;
+    opacity: 0;
+  }
+  & .doneDish i:nth-child(3n) {
+    background: #65a074;
+  }
+  & .doneDish i:nth-child(3n + 1) {
+    background: #ed5632;
+  }
+  & .stepIn {
+    animation: stepIn 0.34s cubic-bezier(0.22, 0.8, 0.26, 1);
+  }
+  & .stepIn.backwards {
+    --offset: -28px;
+  }
+  & button.save[aria-pressed='true'] svg,
+  & .check input:checked {
+    animation: popIn 0.38s;
+  }
+  & .toast {
+    animation: noticeIn 0.26s ease-out;
+  }
+  & dialog[open]:not(.voiceWelcome) {
+    animation: sheetIn 0.22s ease-out;
+  }
+  & .lessonActions .primary svg {
+    transition: translate 0.22s;
+  }
+  @media (hover: hover) {
+    & .stepZoom:hover img {
+      transform: scale(1.045);
+    }
+    & .stepList button:hover {
+      background: #ffdfbd;
+    }
+    & .lessonActions .primary:hover svg {
+      translate: 4px;
+    }
+    & .recipes article {
+      transition: translate 0.24s ease;
+    }
+    & .recipes article:hover {
+      translate: 0 -4px;
+    }
+  }
+}
+@media (min-width: 900px) {
+  .zk .lesson {
+    width: min(100%, 980px);
+  }
+  .zk .lesson .steps {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    grid-template-rows: auto 1fr auto;
+    gap: 0 32px;
+    margin-top: 24px;
+  }
+  .zk .stepIn {
+    grid-row: 1/4;
+    grid-column: 1;
+    align-self: center;
+  }
+  .zk .lesson .steps > p {
+    align-self: center;
+  }
+  .zk .lessonActions {
+    width: min(100%, 560px);
+    margin: auto;
+  }
+}
+@media (max-width: 899px) {
+  .zk[data-view='cook'] .content {
+    padding-top: max(8px, var(--top));
+  }
+  .zk .lesson .stepArt {
+    max-height: 29dvh;
+  }
+  .zk .lesson .stepZoom {
+    background: #bcd7c9;
+  }
+  .zk .lesson .stepZoom .stepArt {
+    object-fit: contain;
+  }
+  .zk .lesson .stepZoom .stepArt:not(.plated):not([src*='/steps/']) {
+    object-fit: cover;
+  }
+  .zk .lesson .stepFigure figcaption {
+    font-size: 14px;
+    padding: 10px 12px;
+  }
+  .zk .lesson .guide {
+    padding: 10px 0;
+  }
+  .zk .lesson .steps > p {
+    margin: 12px 0;
+  }
+}
+@keyframes stepIn {
+  from {
+    opacity: 0.25;
+    transform: translateX(var(--offset, 28px)) scale(0.98);
+  }
+}
+@keyframes sparks {
+  from {
+    transform: translateY(-48px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-107px) rotate(70deg);
+    opacity: 0;
+  }
+}
+@keyframes popIn {
+  0% {
+    transform: scale(0.72);
+  }
+  55% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+@keyframes noticeIn {
+  from {
+    opacity: 0;
+    translate: 0 -14px;
+  }
+}
+.zk .pictureDetail {
+  overflow: auto;
+  max-height: 55dvh;
+  overscroll-behavior: contain;
+}
+.zk .pictureDetail button {
+  width: 100%;
+  cursor: zoom-in;
+  display: block;
+}
+.zk .pictureDetail button[aria-pressed='true'] {
+  width: 165%;
+  cursor: zoom-out;
+}
+.zk .pictureDetail button:active {
+  transform: none;
+}
+@media (max-width: 600px) {
+  .zk .pictureDetail button {
+    width: 132%;
+  }
+  .zk .pictureDetail button[aria-pressed='true'] {
+    width: 195%;
+  }
+}
+@media (max-width: 899px) and (max-height: 720px) {
+  .zk .lesson .steps > p {
+    font-size: 18px;
+    margin: 8px 0;
+  }
+  .zk .lesson .stepFigure figcaption {
+    font-size: 13px;
+    padding: 7px 10px;
+  }
+  .zk .lesson .guide {
+    padding: 6px 0;
+  }
+  .zk .lesson .voiceOrb {
+    width: 46px;
+  }
+  .zk .lesson .gesture {
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .zk .lesson .lessonActions {
+    padding-block: 6px max(6px, env(safe-area-inset-bottom));
+  }
+}

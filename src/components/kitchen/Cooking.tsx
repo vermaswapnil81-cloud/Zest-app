@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { AudioLines, X, List, Mic, MicOff, Volume2, Timer } from 'lucide-react';
+import { StepFigure, StepPicture } from './StepPicture';
+import { useEffect, useState, useRef } from 'react';
+import { ArrowRight, Check, AudioLines, X, List, Mic, MicOff, Volume2, Timer } from 'lucide-react';
 import { scaled, stepDuration, type Dish } from '@/lib/recipes/catalog';
 import { Sheet, useSwipe } from './controls';
 
@@ -13,6 +14,7 @@ type Props = {
   mic: () => void;
   enabled: boolean;
   status: string;
+  expand: () => void;
   read: () => void;
   timer: (seconds: number) => void;
 };
@@ -26,10 +28,16 @@ export function Cooking({
   mic,
   enabled,
   status,
+  expand,
   read,
   timer,
 }: Props) {
   const [show, setShow] = useState(false);
+  const previous = useRef(step);
+  useEffect(() => {
+    previous.current = step;
+    setShow(false);
+  }, [step]);
   const more = step + 1 < dish.steps.length;
   const seconds = stepDuration(dish, step);
   const swipe = useSwipe((n) => {
@@ -70,7 +78,18 @@ export function Cooking({
           <List />
         </button>
       </div>
-      <progress aria-label="Cooking progress" value={step + 1} max={dish.steps.length} />
+      <div
+        role="progressbar"
+        aria-label="Cooking progress"
+        aria-valuenow={step + 1}
+        aria-valuemin={0}
+        aria-valuemax={dish.steps.length}
+        className="stepProgress"
+      >
+        {dish.steps.map((_, i) => (
+          <i key={i} data-filled={i <= step} />
+        ))}
+      </div>
       <div className="steps">
         <div className="between">
           <h2>{dish.title}</h2>
@@ -78,7 +97,10 @@ export function Cooking({
             <Volume2 />
           </button>
         </div>
-        <p key={step} aria-live="polite">
+        <div key={step} className={step < previous.current ? 'stepIn backwards' : 'stepIn'}>
+          <StepFigure dish={dish} index={step} expand={expand} />
+        </div>
+        <p key={'instruction' + step} aria-live="polite">
           {dish.steps[step]}
         </p>
         <div className="timerChoice">
@@ -128,7 +150,15 @@ export function Cooking({
           aria-label={more ? 'Next step' : 'Finish cooking'}
           onClick={() => advance(1)}
         >
-          {more ? 'Next' : 'Finish'}
+          {more ? (
+            <>
+              Next <ArrowRight />
+            </>
+          ) : (
+            <>
+              Finish <Check />
+            </>
+          )}
         </button>
       </div>
       {show && (
@@ -140,10 +170,21 @@ export function Cooking({
             ))}
           </ul>
           <h3>All steps</h3>
-          <ol>
+          <ol className="stepList">
             {dish.steps.map((item, i) => (
               <li key={item} aria-current={i === step ? 'step' : undefined}>
-                {item}
+                <button
+                  onClick={() => {
+                    setShow(false);
+                    if (i !== step) advance(i - step);
+                  }}
+                >
+                  <StepPicture dish={dish} index={i} thumbnail />
+                  <span>
+                    <b>Step {i + 1}</b>
+                    {item}
+                  </span>
+                </button>
               </li>
             ))}
           </ol>

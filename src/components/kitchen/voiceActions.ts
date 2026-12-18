@@ -16,6 +16,7 @@ export const voiceExamples = [
     'Cook',
     'Start cooking',
     'Next step',
+    'What should it look like?',
     'Repeat',
     'I’m stuck',
     'Set a two minute timer',

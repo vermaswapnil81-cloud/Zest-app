@@ -1,4 +1,5 @@
 'use client';
+import { StepPicture, StepFigure, stepCue } from './StepPicture';
 import { useRouter } from 'next/navigation';
 import { continueVoice, takeVoice } from '@/lib/sira/voice-transition';
 import { useState, useEffect, useRef } from 'react';
@@ -102,6 +103,7 @@ type Modal =
   | 'Voice companion'
   | 'Enable voice'
   | 'Set timer'
+  | 'Step preview'
   | 'Meal complete'
   | 'Filters'
   | '';
@@ -521,6 +523,20 @@ export function Kitchen({
       : portions(s);
     const n = size ?? initialCount;
     const last = turns.at(-1);
+    if (
+      dish &&
+      cook &&
+      /^(?:(?:what|how) (?:should|does|will) (?:it|this|that|this step|the dish) look(?: like)?|show (?:me )?(?:the )?(?:step )?(?:image|picture|photo|preview|result)|what (?:should i )?look for|zoom in|enlarge image)$/.test(
+        s,
+      )
+    ) {
+      setModal('Step preview');
+      return { reply: stepCue(dish, step) + '. Say close or next step.' };
+    }
+    if (modal === 'Step preview' && /^(?:zoom out|close preview|hide image)$/.test(s)) {
+      close();
+      return { reply: 'Back to cooking.' };
+    }
     if (intent.kind === 'repeat')
       return {
         reply:
@@ -1335,6 +1351,7 @@ export function Kitchen({
             mic={mic}
             enabled={voice.enabled}
             status={voiceLabels[voice.state]}
+            expand={() => setModal('Step preview')}
             read={() => voice.read(dish.steps[step])}
             timer={(seconds) => {
               if (seconds && !timer.bar) timer.start(seconds);
@@ -1531,9 +1548,17 @@ export function Kitchen({
                     risks before cooking.
                   </small>
                   <h2>Method</h2>
-                  <ol>
-                    {dish.steps.map((s) => (
-                      <li key={s}>{s}</li>
+                  <ol className="stepList">
+                    {dish.steps.map((s, i) => (
+                      <li key={s}>
+                        <button onClick={() => gestureAdvance(i + 1)}>
+                          <StepPicture dish={dish} index={i} thumbnail />
+                          <span>
+                            <b>Step {i + 1}</b>
+                            {s}
+                          </span>
+                        </button>
+                      </li>
                     ))}
                   </ol>
                   <p className="panel">
@@ -1697,7 +1722,15 @@ export function Kitchen({
       )}
       {modal && (
         <Sheet title={modal} close={close}>
-          {modal === 'Profile' ? (
+          {modal === 'Step preview' && dish && cook ? (
+            <>
+              <StepFigure dish={dish} index={step} />
+              <p>{dish.steps[step]}</p>
+              <button className="primary" onClick={close}>
+                Back to cooking
+              </button>
+            </>
+          ) : modal === 'Profile' ? (
             <>
               {name ? (
                 <h3>{name}</h3>
@@ -1976,7 +2009,13 @@ export function Kitchen({
             </>
           ) : (
             <>
-              <ChefHat size={56} />
+              <div className="doneDish">
+                {dish && <img alt="" src={photo(dish)} />}
+                <ChefHat size={56} />
+                {Array.from({ length: 12 }, (_, i) => (
+                  <i key={i} style={{ rotate: i * 30 + 'deg' }} />
+                ))}
+              </div>
               <h3>Enjoy your {dish?.title}!</h3>
               <p>Added to your cooking history.</p>
               <button className="primary" onClick={() => kitchen(3)}>

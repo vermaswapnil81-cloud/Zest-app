@@ -1,0 +1,158 @@
+# Recipe ID, then one scene and visual cue per step. A dash uses the finished dish photo.
+[butter-paneer]
+b fe6352 | Smooth pink-red purée, with no chunks of onion
+p ffc742 ginger:62 | Tiny bubbles around the pale ginger and garlic
+p bd3314 | Thick red sauce with a glossy ring of oil
+p f0732d paneer:15 | Soft paneer cubes coated in a creamy orange sauce
+- | A scattering of crushed fenugreek on top
+[fried-rice]
+d carrot peas rice scallion | Small, even vegetable pieces and loose grains of rice
+b - egg:56 | Yellow curds with no liquid egg left
+p - carrot:50 peas:90 soft:46 | Bright peas and carrots with translucent onion
+- | Separate grains with flecks of egg and vegetables throughout
+[palak]
+b - spinach:46 | Wilted leaves that are still bright green
+b 337739 | A smooth, deep green spinach purée
+p b04022 soft:48 tomato:22 | Soft tomatoes and onions that are starting to collapse
+- | White paneer cubes coated in thick green sauce
+[dal]
+d lentil tomato garlic | Rinsed lentils, diced tomato and thin garlic slices
+b f0a018 lentil:190 tomato:8 | Swollen lentils with softened pieces of tomato
+b ffb324 | Creamy golden dal with a few soft lentils visible
+p ea9a13 seed:64 garlic:14 chili:3 | Golden garlic slices and sizzling cumin seeds
+- | Red chili and a swirl of spiced oil on the dal
+[matar]
+d tomato onion paneer | Diced tomato and onion beside bite-sized paneer cubes
+p - soft:76 ginger:28 seed:27 | Soft, glossy onion with toasted cumin seeds
+p c34216 tomato:20 soft:15 | A thick tomato base with just a few soft pieces left
+p db561d peas:108 | Plump green peas nestled in the sauce
+- | Tender peas and paneer in a warm red gravy
+[pulao]
+d rice carrot peas onion | Drained rice and small, evenly cut vegetables
+p - gold:57 seed:24 bay:1 | Lightly golden onion with cumin and bay
+b e8c580 rice:140 peas:38 carrot:22 | Grains and vegetables just covered by bubbling water
+b - rice:470 peas:36 carrot:24 | Fluffy grains with no pool of water on top
+- | Separate grains and vegetables evenly distributed
+[bowl]
+d chick cucumber cherry | Dry chickpeas, cucumber slices and halved tomatoes
+p - golden:87 | Golden chickpeas with crisp, lightly browned spots
+p - spicy:87 | A reddish coating of paprika on the chickpeas
+b e9c186 | Smooth tahini that flows off a spoon in a ribbon
+- | Crisp chickpeas and vegetables with drizzles of tahini
+[noodles]
+d scallion peanut | Thin onion rings and roughly chopped peanuts
+b - noodle:27 | Loose, tender strands with a little spring
+b ad5424 | Glossy peanut sauce with no lumps
+- | Evenly coated noodles topped with peanuts and onion greens
+[toast]
+b - cherry:28 spinach:8 | Juicy tomato pieces flecked with torn basil
+d toast toast | An even golden surface with crisp, darker edges
+- | Soft ricotta topped with tomatoes and basil
+[tomato]
+d tomato onion garlic | Large tomato and onion wedges with peeled garlic
+d roast gold garlic | Soft vegetables with browned, caramelized edges
+p - crisp:36 | Crisp bread cubes with golden edges
+- | Smooth red soup with crunchy croutons
+[pasta]
+d shred garlic | Long green shreds and finely minced garlic
+b - noodle:33 | Drained pasta that still holds its shape
+p - shred:99 garlic:7 | Tender green strands with soft edges
+- | A light creamy coating with green zucchini throughout
+[curry]
+d chick onion garlic | Drained chickpeas and finely chopped aromatics
+p - gold:70 seed:36 | Evenly golden onion with toasted cumin
+p d14a14 tomato:16 | A thick golden-red tomato base
+p c44b10 chick:83 | Chickpeas in a gravy thick enough to cling
+- | Thick chickpea curry spooned over fluffy rice
+[oats]
+b f0d1a0 oat:150 | Small bubbles between loose flakes of oats
+b d8aa72 oat:50 | Soft, creamy oats that hold a spoon trail
+- | Kiwi and berries over warm oats
+[salad]
+d greens cucumber cherry onion | Dry leaves and freshly cut vegetables
+b ebbe36 seed:31 | Cloudy golden dressing with tiny herb flecks
+- | Lightly coated vegetables with crumbled feta
+[ramen]
+d half half | Firm whites and set yellow yolks
+p - mushroom:27 ginger:19 | Soft mushrooms with browned edges
+b b16525 noodle:17 mushroom:9 | Tender noodles floating in bubbling broth
+- | Cloudy miso broth with eggs and spring onions
+[zucchini]
+d potato onion cucumber | Small potato cubes and even zucchini rounds
+b bfaf56 potato:22 cucumber:17 | Soft zucchini and potatoes that yield to a fork
+p - crisp:40 | Golden bread cubes with crisp corners
+- | Smooth green soup topped with croutons
+[eggs]
+b 8cae35 avocado:17 | A chunky mash with soft green pieces
+p - sprout:51 | Softened, wilted sprouts with no raw crunch
+- | Fully set eggs with avocado toast and sprouts
+[tofu]
+d paneer scallion | Dry, lightly dusted tofu cubes and sliced onions
+p - crisp:28 | Golden crusts on each side of the tofu
+p 6b2810 glazed:24 | A shiny dark glaze clinging to the tofu
+- | Glazed tofu topped with sesame and onion greens
+[beans]
+d bean garlic lemon | Evenly trimmed beans and wedges of lemon
+b - bean:46 | Bright green beans that still hold their shape
+p - seared:42 | Small blistered brown patches on the beans
+- | Glossy beans dotted with garlic and sesame
+[crumble]
+d apple berry | Small, even cubes of apple and whole berries
+d apple berry apple | A shallow layer of fruit glistening with syrup
+b 9c214a berry:34 oat:210 | A loose layer of crumbs with some fruit peeking through
+- | Golden crumbs with bubbling fruit around the edges
+[cakes]
+b f8d978 | Smooth pale yellow mixture with flecks of zest
+b edc583 oat:13 | Thick batter with a few small lumps
+p - pancake:3 | Small bubbles on top and edges starting to set
+- | Golden tops and cooked centers that reach 71°C
+[wrap]
+d greens cucumber | Dry greens and thin, even cucumber slices
+b - tortilla:1 | Smooth hummus with a clear border for folding
+b - tortilla:1 greens:7 cucumber:5 | A narrow strip of greens and cucumber down the middle
+- | A tight roll with the filling tucked inside
+[quiche]
+d asparagus cherry | Trimmed spears and halved tomatoes
+d asparagus cheese | Bright green spears and a pile of grated cheese
+b ffe098 asparagus:6 cherry:8 | Vegetables spaced across the egg filling
+- | Golden crust and a set center at 71°C
+[halloumi]
+d cherry cucumber | Halved tomatoes and bite-sized cucumber pieces
+b - greens:22 cucumber:12 cherry:11 | Glossy greens with cucumber and tomato
+d paneer paneer | Dry cheese cut into even cubes
+- | Golden brown halloumi on crisp greens
+[scramble]
+b - greens:29 cherry:14 | Lightly dressed leaves and tomato
+b fbb425 | A uniform yellow mixture with no streaks of egg white
+p - egg:48 | Soft curds forming as the spatula moves
+- | Set eggs with no liquid left, served with toast
+[tropical]
+d kiwi orange | Bite-sized kiwi and orange pieces
+b fff8ea kiwi:12 orange:12 | Colorful fruit on a smooth white yogurt base
+- | Crunchy granola and seeds scattered over the fruit
+[omelette]
+d greens scallion | Dressed rocket and thinly sliced onions
+b ffbe20 scallion:36 | An even yellow mixture dotted with green
+p ffb625 scallion:28 | A thin layer of egg that reaches the edges
+- | A folded omelette with a set center at 71°C
+[berry-toast]
+d berry banana | Dry berries and even banana coins
+d spread spread | Crisp toast with an even layer of cream cheese
+- | Overlapping banana slices, berries and a drizzle of honey
+[radish]
+d cucumber radish | Thin rounds with green and red rims
+b fff9df curd:86 seed:34 | Creamy curds with fine flecks of dill
+- | Alternating radish and cucumber slices over cheese
+[potatoes]
+b e9d096 potato:38 | Tender cubes with intact edges
+p - crisp:45 | Crisp golden faces and browned corners
+b - greens:32 cherry:14 | Bright greens and chopped tomatoes with a light sheen
+- | Set whites and yolks above crisp potatoes
+[sandwich]
+d whitebean celery | Rinsed beans and finely chopped celery
+b ddbe93 whitebean:22 | A thick mash with a few beans still visible
+- | Toasted halves with a chunky bean filling
+[biscuit]
+d crumbs crumbs | An even bed of biscuit crumbs in each glass
+b f6e3c3 | Smooth, creamy filling with no cheese lumps
+- | Distinct crumb and cream layers with a biscuit on top

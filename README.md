@@ -14,6 +14,10 @@ The mobile design follows the supplied Figma screens. Desktop uses a wider layou
 
 Explore by ingredient, filter by meal, save recipes and use the pantry to find matches. Ingredients scale from two servings. Add unchecked ingredients to your shopping list. The planner suggests lunch and dinner for open slots and lets you review or shuffle before saving. Shopping for a day or week adds quantities for identical ingredient labels in that selection. Identical lines already on the list are deduplicated. Review quantities before shopping. Move purchased ingredients to the pantry to find recipes that use them. Photos and credits are listed in [docs/PHOTOS.md](docs/PHOTOS.md). Always check packaged ingredients and cross-contact independently.
 
+For a visual check, tap the step image or ask “What should it look like?” in cooking mode. Tap again to zoom. Select a thumbnail in Method to start at a specific step. Use the cooking times and temperature guidance to check doneness.
+
+All 93 intermediate illustrations are bundled locally. The final steps use the existing recipe photos. After changing the catalog, update the scene descriptions in `scripts/steps.txt` and run `node scripts/render-steps.mjs` to regenerate the WebP files and visual cues.
+
 Swipe the featured recipe, week or cooking steps. Use the directional buttons for keyboard navigation. Keep the tab open for timer alerts. Guest kitchens are local to this browser and do not automatically merge with accounts.
 
 ## Hands-free cooking
