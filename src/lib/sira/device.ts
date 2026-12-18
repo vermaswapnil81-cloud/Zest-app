@@ -10,13 +10,19 @@ type BrowserModel = {
 function model() {
   return (window as Window & { LanguageModel?: BrowserModel }).LanguageModel;
 }
-// Only use a model already installed by the browser. Never initiate a download.
-export async function hasDeviceModel() {
+export async function deviceStatus() {
   try {
-    return (await model()?.availability()) === 'available';
-  } catch {
-    return false;
-  }
+    const state = await model()?.availability();
+    if (state === 'available') return 'ready';
+    if (state === 'downloadable' || state === 'downloading') return 'downloadable';
+  } catch {}
+  return 'unavailable';
+}
+// Only call from a user gesture after disclosing the download.
+export async function prepareModel() {
+  const session = await model()?.create();
+  if (!session) throw Error('Unavailable');
+  session.destroy();
 }
 export async function deviceAnswer(
   text: string,

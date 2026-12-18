@@ -87,9 +87,13 @@ export function useHomeVoice(
       onListening: () => {
         if (active.current) setState('standby');
       },
-      onWake: () => {
+      onWake: (phrase) => {
         if (!active.current || document.hidden) return;
         wake.current = null;
+        if (phrase) {
+          void command(phrase, true);
+          return;
+        }
         speak('I’m listening. What would you like to do?', listen);
       },
       onError: fail,
@@ -104,7 +108,7 @@ export function useHomeVoice(
       return;
     }
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = language === 'hi-IN' ? 'hi-IN' : 'en-IN';
+    u.lang = /[\u0900-\u097f]/.test(text) ? 'hi-IN' : 'en-IN';
     u.rate = 0.96;
     let done = false;
     function finish(ok: boolean) {
@@ -142,7 +146,12 @@ export function useHomeVoice(
     setState('processing');
     const turn = epoch.current;
     setReply('');
-    const outcome = await handler.current(value);
+    const outcome = await Promise.resolve()
+      .then(() => handler.current(value))
+      .catch(() => ({
+        reply: 'Sorry, I couldn’t finish that request. Please try again.',
+        mode: undefined,
+      }));
     if (turn !== epoch.current || !alive.current) return;
     setReply(outcome.reply);
     if (outcome.mode === 'mute') {
@@ -163,9 +172,15 @@ export function useHomeVoice(
       fail('Speech recognition is not supported by this browser.');
       return;
     }
-    const r = new C();
+    let r: Recognition;
+    try {
+      r = new C();
+    } catch {
+      fail('Speech recognition could not start. Check your browser’s microphone settings.');
+      return;
+    }
     recognition.current = r;
-    r.lang = language === 'en-IN' ? 'en-IN' : 'hi-IN';
+    r.lang = language === 'hi-IN' ? 'hi-IN' : 'en-IN';
     r.continuous = false;
     r.interimResults = false;
     let text = '',
@@ -185,7 +200,14 @@ export function useHomeVoice(
       }
       if (text && !errorCode) command(text, true);
       else if (!errorCode || errorCode === 'no-speech') standby();
-      else fail('Microphone or speech service unavailable.');
+      else
+        fail(
+          errorCode === 'not-allowed'
+            ? 'Allow microphone access in your browser settings to use voice commands.'
+            : errorCode === 'network'
+              ? 'The speech service could not connect. Check your connection or use the swipe controls.'
+              : 'Microphone or speech service unavailable.',
+        );
     };
     try {
       r.start();
@@ -217,10 +239,27 @@ export function useHomeVoice(
       active.current = true;
       setEnabled(true);
       listen();
-    } catch {
+    } catch (err) {
       if (id === epoch.current && alive.current)
-        fail('Voice wake-up is unavailable. Check microphone permission or use text.');
+        fail(
+          err instanceof Error && err.message === 'unsupported'
+            ? 'Speech recognition is unavailable here. Try Chrome or Safari, or use the swipe controls.'
+            : 'Check microphone permission in your browser settings, then try again.',
+        );
     }
   }
-  return { state, enabled, error, heard, reply, start, off, command, listen };
+  function read(text: string) {
+    if (active.current) speak(text, listen);
+    else if (window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-IN';
+      u.onerror = () => {
+        if (alive.current && !active.current)
+          setError('Read-aloud is unavailable. Check the speech voices installed on this device.');
+      };
+      window.speechSynthesis.speak(u);
+    } else setError('This browser cannot read steps aloud.');
+  }
+  return { state, enabled, error, heard, reply, start, off, command, listen, read };
 }

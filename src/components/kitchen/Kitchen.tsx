@@ -50,7 +50,7 @@ import { syncKitchen } from '@/app/home/actions';
 import { validatePreferences, type Preferences } from '@/lib/onboarding';
 import { voiceLabels } from '@/lib/voice-state';
 import { homeIntent, greeting, type HomeTab } from '@/lib/sira/home-intent';
-import { deviceAnswer, hasDeviceModel } from '@/lib/sira/device';
+import { deviceAnswer, deviceStatus, prepareModel } from '@/lib/sira/device';
 import {
   getIndex,
   guide,
@@ -63,6 +63,8 @@ import {
   pantryHits,
 } from '@/lib/sira/match';
 import { Conversation, type Turn } from './Conversation';
+import { MicCheck } from '../sira/MicCheck';
+import { normalizeCommand, sayDuration, spokenSeconds } from '@/lib/sira/commands';
 import { useHomeVoice } from '../sira/useHomeVoice';
 import { RealtimePilot } from '../sira/RealtimePilot';
 import { BrandLogo } from '../auth/BrandLogo';
@@ -137,10 +139,47 @@ export function Kitchen({
     [notice, setNotice] = useState(''),
     [ai, setAi] = useState(false),
     [source, setSource] = useState('');
-  const [device, setDevice] = useState(false);
+  const [checkingMic, setCheckingMic] = useState(false);
+  const [modelState, setModelState] = useState<
+    'ready' | 'unavailable' | 'downloadable' | 'loading' | 'failed'
+  >('unavailable');
+  const device = modelState === 'ready';
   useEffect(() => {
-    if (!liveEnabled) void hasDeviceModel().then(setDevice);
+    if (!liveEnabled) void deviceStatus().then(setModelState);
   }, [liveEnabled]);
+  const aiChoice =
+    liveEnabled || device ? (
+      <label className="check">
+        <input type="checkbox" checked={ai} onChange={(e) => setAi(e.target.checked)} />
+        {device
+          ? 'Use on-device AI for cooking questions'
+          : 'AI answers · Send recent chat and recipe context to OpenAI'}
+      </label>
+    ) : modelState !== 'unavailable' ? (
+      <div className="stack">
+        <small>
+          {modelState === 'failed'
+            ? 'Download unavailable. Check storage or keep using the local guide.'
+            : 'Optional on-device AI for voice and text. Your browser may download several GB. Use Wi-Fi.'}
+        </small>
+        <button
+          className="pill"
+          disabled={modelState === 'loading'}
+          onClick={async () => {
+            setModelState('loading');
+            try {
+              await prepareModel();
+              setModelState('ready');
+              setAi(true);
+            } catch {
+              setModelState('failed');
+            }
+          }}
+        >
+          {modelState === 'loading' ? 'Preparing on-device AI…' : 'Download and use on-device AI'}
+        </button>
+      </div>
+    ) : null;
   const [turns, setTurns] = useState<Turn[]>([]);
   const [candidates, setCandidates] = useState<Dish[]>([]);
   const [suggested, setSuggested] = useState<Dish>();
@@ -177,14 +216,22 @@ export function Kitchen({
     };
   }, []);
   useEffect(() => {
-    if (ready && dish && step >= 0) remember({ id: dish.id, n: servings, step });
+    if (ready && dish && step >= 0) {
+      const progress = { id: dish.id, n: servings, step };
+      remember(progress);
+      if (
+        sync &&
+        (data.progress?.id !== dish.id || data.progress.n !== servings || data.progress.step !== step)
+      )
+        update({ progress });
+    }
   }, [dish, step, servings]);
 
   const activeTurn = useRef(0);
   useEffect(() => {
     if (modal === 'Ask Sira') void getIndex();
   }, [modal]);
-  const timer = useTimer();
+  const timer = useTimer(() => voice.read('Your timer is done'));
   const cook = step >= 0 && !!dish;
   const limited =
     (userId || preferences) &&
@@ -243,7 +290,10 @@ export function Kitchen({
         );
       } catch {}
     try {
-      const last = JSON.parse(localStorage.getItem(key + '-progress') || 'null');
+      const last =
+        sync && initial?.progress !== undefined
+          ? initial.progress
+          : JSON.parse(localStorage.getItem(key + '-progress') || 'null');
       if (
         last &&
         lookup(last.id)?.steps[last.step] &&
@@ -342,7 +392,7 @@ export function Kitchen({
     const next = step + by;
     if (next >= dish.steps.length) {
       remember(null);
-      update({ cooked: [dish.id, ...data.cooked.filter((id) => id !== dish.id)] });
+      update({ progress: null, cooked: [dish.id, ...data.cooked.filter((id) => id !== dish.id)] });
       navigate(tab, dish, servings, -1, true);
       setModal('Meal complete');
       return 'You did it! Enjoy your ' + dish.title + '.';
@@ -403,11 +453,8 @@ export function Kitchen({
   async function handle(
     text: string,
   ): Promise<{ reply: string; mode?: 'standby' | 'mute'; suggestion?: Dish; n?: number }> {
-    const intent = homeIntent(text),
-      s = text
-        .toLowerCase()
-        .replace(/[.!?]+$/, '')
-        .replace(/^(hey )?sira[, ]+/, '');
+    const s = normalizeCommand(text);
+    const intent = homeIntent(s);
     const current = dish ?? suggested;
     const n = portions(s) ?? (dish ? servings : count);
     const last = turns.at(-1);
@@ -421,6 +468,75 @@ export function Kitchen({
     if (intent.kind === 'mute') return { reply: 'Microphone off.', mode: 'mute' as const };
     if (intent.kind === 'sleep')
       return { reply: 'Say Hey Sira when you need me.', mode: 'standby' as const };
+    if (/^(test|check)( my| the)? (mic|microphone)$/.test(s))
+      return { reply: 'I can hear you. Say something with paneer, or ask for a quick dinner.' };
+    const listCommand = s.match(/^add (.{1,80}?) to (?:my |the )?(pantry|shopping list)$/);
+    if (listCommand && !/^(this|it|recipe|ingredients|this recipe)$/.test(listCommand[1])) {
+      const field = listCommand[2] === 'pantry' ? 'pantry' : 'shopping';
+      const item = listCommand[1];
+      if (data[field].some((line) => line.toLowerCase() === item))
+        return { reply: item + ' is already there.' };
+      if (field === 'shopping') shop([item]);
+      else update({ pantry: [item, ...data.pantry] });
+      return { reply: 'Added ' + item + ' to your ' + listCommand[2] + '.' };
+    }
+    if (s === 'close' || s === 'close chat') {
+      close();
+      return { reply: 'Closed.' };
+    }
+    if (/^(resume cooking|pick up where i left off)$/.test(s)) {
+      const next = resume && lookup(resume.id);
+      if (!resume || !next) return { reply: 'There’s no recipe in progress. Ask me for a dish.' };
+      navigate('kitchen', next, resume.n, resume.step);
+      return { reply: next.title + '. ' + next.steps[resume.step] };
+    }
+    if (cook && dish && /^(exit cooking|stop cooking|leave cooking)$/.test(s)) {
+      navigate(tab, dish, servings, -1, true);
+      return { reply: 'I saved your place. Say resume cooking to continue.' };
+    }
+    if (tab === 'meal-plan' && !dish && /^(next|previous) week$/.test(s)) {
+      changeWeek(s === 'next week' ? 1 : -1);
+      return { reply: 'Showing ' + s + '.' };
+    }
+    if (
+      current &&
+      /^(add|put)( this| it| recipe| ingredients| this recipe)? (to|on)( my| the)? shopping list$/.test(
+        s,
+      )
+    ) {
+      shop(scaled(current, n));
+      return { reply: 'I added the ingredients for ' + current.title + ' to your shopping list.' };
+    }
+    if (
+      current &&
+      /^(add|schedule|plan)( it| this| this recipe)? (to |in |for )?(my |the )?(meal plan|breakfast|lunch|dinner|today|tomorrow)( breakfast| lunch| dinner)?$/.test(
+        s,
+      )
+    ) {
+      const target = day(s.includes('tomorrow') ? 1 : 0);
+      const meal = slots.find((slot) => s.includes(slot.toLowerCase())) ?? current.meal;
+      if (data.plan.some((m) => m.date === target && m.slot === meal))
+        return {
+          reply: 'You already have ' + meal.toLowerCase() + ' planned. Open Meal Plan to change it.',
+        };
+      update({ plan: [...data.plan, { id: current.id, slot: meal, date: target, servings: n }] });
+      return {
+        reply:
+          'Planned ' + current.title + ' for ' + meal.toLowerCase() + ' on ' + dateLabel(target) + '.',
+      };
+    }
+    if (!dish && home && !ideas.length && /^(next|previous)( recipe)?$/.test(s)) {
+      const i = (index + (s.startsWith('next') ? 1 : -1) + features.length) % features.length;
+      setIndex(i);
+      return { reply: features[i].title + '. Say try this recipe to open it.' };
+    }
+    if (!dish && /^(open|show|cook) /.test(s)) {
+      const target = catalog.find((d) => s.endsWith(d.title.toLowerCase()));
+      if (target) {
+        open(target, n);
+        return { reply: target.title + '. Say start cooking to begin.' };
+      }
+    }
     if (intent.kind === 'profile') {
       setModal('Profile');
       return { reply: 'Here is your profile.' };
@@ -431,7 +547,7 @@ export function Kitchen({
       else navigate(intent.tab);
       return { reply: 'Opening ' + tabs.find((t) => t[0] === intent.tab)?.[1] + '.' };
     }
-    if (!dish && home && s === 'try this recipe' && !limited) {
+    if (!dish && home && !ideas.length && s === 'try this recipe' && !limited) {
       open(hero, n);
       return { reply: hero.title + '. Say start cooking to begin.' };
     }
@@ -460,15 +576,33 @@ export function Kitchen({
       else setModal('Ask Sira');
       return { reply: 'Here are two ideas. Say one for paneer butter masala, or two for palak paneer.' };
     }
-    if (cook && dish && /^(set|start)( a| the)? timer$/.test(s)) {
-      const duration = stepDuration(dish, step);
-      if (duration && !timer.bar) {
+    if (/^(pause|resume)( the| my)? timer$/.test(s)) {
+      if (!timer.remaining) return { reply: 'No timer is running.' };
+      const pause = s.startsWith('pause');
+      if (pause !== !!timer.paused) timer.togglePause();
+      return { reply: (pause ? 'Paused. ' : 'Running. ') + sayDuration(timer.remaining) + ' left.' };
+    }
+    if (
+      /^(how (much time|long)( is)? (left|remaining)( on (the |my )?timer)?|check timer|timer status)$/.test(
+        s,
+      )
+    ) {
+      return {
+        reply: timer.remaining
+          ? sayDuration(timer.remaining) + (timer.paused ? ' left, paused.' : ' left.')
+          : 'No timer is running.',
+      };
+    }
+    if (/^(set|start)( a| the)? timer$/.test(s)) {
+      const duration = dish && cook ? stepDuration(dish, step) : 0;
+      if (duration && !timer.remaining) {
         timer.start(duration);
         close();
-        return { reply: 'Timer started for ' + duration + ' seconds.' };
+        return { reply: 'Timer started for ' + sayDuration(duration) + '.' };
       }
+      if (timer.remaining) return { reply: 'There’s already a timer. Say cancel timer first.' };
       setModal('Set timer');
-      return { reply: 'How many minutes?' };
+      return { reply: 'How long? Say a duration, like two minutes.' };
     }
     if (
       !dish &&
@@ -483,6 +617,7 @@ export function Kitchen({
       dish &&
       /^(next( step)?|continue|start( cooking)?|previous( step)?|back|finish cooking)$/.test(s)
     ) {
+      if (step >= 0 && /^start/.test(s)) return { reply: dish.steps[step] };
       if (/finish/.test(s) && step !== dish.steps.length - 1)
         return { reply: 'You still have steps left. Say next step to continue.' };
       if (step === dish.steps.length - 1 && /next|continue/.test(s))
@@ -497,12 +632,13 @@ export function Kitchen({
       if (!data.saved.includes(current.id)) save(current);
       return { reply: current.title + ' is saved in My Kitchen.' };
     }
-    const time = s.match(/(\d+)\s*(minutes?|mins?|seconds?|secs?)/);
-    if (time && /timer|countdown/.test(s)) {
-      const seconds = Number(time[1]) * (time[2].startsWith('m') ? 60 : 1);
+    const seconds = spokenSeconds(s);
+    if (seconds !== null && (/timer|countdown|टाइमर/.test(s) || modal === 'Set timer')) {
       if (seconds > 0 && seconds <= 14400) {
+        if (timer.remaining) return { reply: 'There’s already a timer. Say cancel timer first.' };
         timer.start(seconds);
-        return { reply: 'Timer started for ' + time[0] + '.' };
+        close();
+        return { reply: 'Timer started for ' + sayDuration(seconds) + '.' };
       }
       return { reply: 'Timers can run from one second to four hours.' };
     }
@@ -510,6 +646,8 @@ export function Kitchen({
       timer.start(0);
       return { reply: 'Timer stopped.' };
     }
+    if (dish && /^(ingredients|list ingredients|what ingredients do i need)$/.test(s))
+      return { reply: 'For ' + servings + ', you need ' + scaled(dish, servings).join(', ') + '.' };
     if (current && portions(s) && !/recipe|breakfast|lunch|dinner/.test(s)) {
       if (dish) {
         setServings(n);
@@ -606,11 +744,18 @@ export function Kitchen({
     return { reply: guide(question, current, Math.max(0, step), n, model) };
   }
   const voice = useHomeVoice(command, preferences?.language ?? 'en-IN');
+  useEffect(() => {
+    if (voice.error) setModal('Ask Sira');
+  }, [voice.error]);
+  function gestureAdvance(by: number) {
+    const instruction = advance(by);
+    if (voice.enabled && instruction) voice.read(instruction);
+  }
   function ask(s: string) {
     if (!s.trim()) return;
     setModal('Ask Sira');
     setDraft('');
-    void voice.command(s);
+    void voice.command(s, voice.enabled);
   }
   const input = (
     <form
@@ -792,6 +937,12 @@ export function Kitchen({
         )}
       </div>
 
+      {voice.enabled && voice.heard && voice.reply && !modal && !cook && (
+        <button className="voiceTranscript" onClick={() => setModal('Ask Sira')}>
+          <AudioLines />
+          <span>{voice.reply}</span>
+        </button>
+      )}
       <div className="shell content">
         {limited && (
           <p className="panel">
@@ -805,17 +956,12 @@ export function Kitchen({
             step={step}
             servings={servings}
             exit={() => navigate(tab, dish, servings, -1, true)}
-            advance={advance}
+            advance={gestureAdvance}
             talk={() => ask('Help with this step')}
             mic={mic}
             enabled={voice.enabled}
             status={voiceLabels[voice.state]}
-            read={() => {
-              voice.off();
-              if (window.speechSynthesis)
-                window.speechSynthesis.speak(new SpeechSynthesisUtterance(dish.steps[step]));
-              else setNotice('Speech unavailable');
-            }}
+            read={() => voice.read(dish.steps[step])}
             timer={(seconds) => {
               if (seconds && !timer.bar) timer.start(seconds);
               else setModal('Set timer');
@@ -949,7 +1095,7 @@ export function Kitchen({
                   <p className="wide">{dish.summary}</p>
                   {counter()}
                   <div className="row wrap">
-                    <button className="primary wide" onClick={() => advance(1)}>
+                    <button className="primary wide" onClick={() => gestureAdvance(1)}>
                       Start cooking <ArrowRight />
                     </button>
                     <button
@@ -1009,16 +1155,16 @@ export function Kitchen({
                   <button className="secondary" onClick={() => save(dish)}>
                     {data.saved.includes(dish.id) ? 'Saved' : 'Save'}
                   </button>
-                  <button className="primary" onClick={() => advance(1)}>
+                  <button className="primary" onClick={() => gestureAdvance(1)}>
                     Start cooking
                   </button>
                 </div>
                 <button
                   className="phoneMic circle orange"
-                  aria-label="Ask Sira"
-                  onClick={() => setModal('Ask Sira')}
+                  aria-label={voice.enabled ? 'Mute microphone' : 'Enable microphone'}
+                  onClick={mic}
                 >
-                  <Mic />
+                  {voice.enabled ? <MicOff /> : <Mic />}
                 </button>
               </div>
             </div>
@@ -1265,14 +1411,21 @@ export function Kitchen({
               </p>
               <button
                 className="primary"
+                disabled={checkingMic}
                 onClick={() => {
-                  setModal('Ask Sira');
+                  close();
                   void voice.start();
                 }}
               >
                 <Mic />
                 Enable microphone
               </button>
+              <MicCheck onBusy={setCheckingMic} />
+              {aiChoice}
+              <small>
+                Try “Something with paneer”, “Start cooking”, “Next step” or “Set a timer for two
+                minutes”. After a pause, say “Hey Sira” with your command.
+              </small>
             </>
           ) : modal === 'Voice companion' ? (
             <RealtimePilot enabled={!!liveEnabled} onClose={close} />
@@ -1283,14 +1436,7 @@ export function Kitchen({
                   {dish.title} {cook ? '· Step ' + (step + 1) : ''}
                 </b>
               )}
-              {(liveEnabled || device) && (
-                <label className="check">
-                  <input type="checkbox" checked={ai} onChange={() => setAi(!ai)} />
-                  {device
-                    ? 'Use on-device AI for cooking questions'
-                    : 'AI answers · Send recent chat and recipe context to OpenAI'}
-                </label>
-              )}
+              {aiChoice}
               <Conversation
                 turns={turns}
                 pending={voice.state === 'processing' ? voice.heard : ''}

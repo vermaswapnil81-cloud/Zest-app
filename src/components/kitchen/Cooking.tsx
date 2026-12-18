@@ -55,11 +55,10 @@ export function Cooking({
       active = false;
       document.removeEventListener('visibilitychange', keepAwake);
       void lock?.release();
-      window.speechSynthesis?.cancel();
     };
   }, []);
   return (
-    <section className="lesson">
+    <section className="lesson" {...swipe}>
       <div className="between lessonHead">
         <button aria-label="Exit cooking" onClick={exit}>
           <X />
@@ -72,7 +71,7 @@ export function Cooking({
         </button>
       </div>
       <progress aria-label="Cooking progress" value={step + 1} max={dish.steps.length} />
-      <div className="steps" {...swipe}>
+      <div className="steps">
         <div className="between">
           <h2>{dish.title}</h2>
           <button aria-label="Read step aloud" onClick={read}>
@@ -109,9 +108,14 @@ export function Cooking({
           {enabled ? <MicOff /> : <AudioLines />}
         </button>
         <button className="text" onClick={talk}>
-          {enabled ? status : 'I’m stuck'}
+          I’m stuck
         </button>
       </div>
+      {enabled && (
+        <p className="gesture" role="status">
+          {status}
+        </p>
+      )}
       <p className="gesture">
         Swipe ← → for steps, or say <b>“next”, “repeat”, “set a timer”</b> with the mic on.
       </p>

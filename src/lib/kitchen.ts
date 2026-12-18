@@ -1,6 +1,7 @@
 import { dishes } from './recipes/catalog';
 export type Meal = { id: string; date: string; slot: string; servings: number };
 export type Pantry = {
+  progress?: { id: string; n: number; step: number } | null;
   saved: string[];
   cooked: string[];
   plan: Meal[];
@@ -27,6 +28,12 @@ export function valid(x: Pantry) {
     Array.isArray(v) && v.every((i) => typeof i === 'string' && i.length <= 140);
   return (
     !!x &&
+    (x.progress == null ||
+      (Number.isInteger(x.progress.step) &&
+        !!lookup(x.progress.id)?.steps[x.progress.step] &&
+        Number.isInteger(x.progress.n) &&
+        x.progress.n >= 1 &&
+        x.progress.n <= 12)) &&
     typeof x.name === 'string' &&
     typeof x.vegan === 'boolean' &&
     [x.shopping, x.checked, x.pantry, x.saved, x.cooked].every(list) &&

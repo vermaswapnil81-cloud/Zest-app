@@ -934,3 +934,33 @@
     margin: 22px 0;
   }
 }
+.zk .lesson {
+  touch-action: pan-y pinch-zoom;
+}
+.zk .voiceTranscript {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  max-width: min(90vw, 620px);
+  background: #fff7ed;
+  border: 1px solid #ffb683;
+  border-radius: 18px;
+  margin: 6px auto;
+  padding: 10px 16px;
+  text-align: left;
+  font-size: 14px;
+}
+.zk .voiceTranscript svg {
+  flex: none;
+  color: #ad4904;
+}
+.zk .voiceTranscript span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.zk .voiceFooter > button:first-child {
+  max-width: 62%;
+  font-size: 15px;
+}

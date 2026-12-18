@@ -70,7 +70,7 @@ export function useSwipe(move: (offset: number) => void) {
   };
 }
 
-export function useTimer() {
+export function useTimer(onDone?: () => void) {
   const [end, setEnd] = useState(0),
     [now, setNow] = useState(0),
     [paused, setPaused] = useState(0);
@@ -94,7 +94,7 @@ export function useTimer() {
   useEffect(() => {
     if (done) {
       navigator.vibrate?.([250, 150, 250]);
-      window.speechSynthesis?.speak(new SpeechSynthesisUtterance('Your timer is done'));
+      onDone?.();
     }
   }, [done]);
   function persist(value: number) {
@@ -112,6 +112,14 @@ export function useTimer() {
     setPaused(0);
     persist(next);
   }
+  function togglePause() {
+    if (paused) start(paused);
+    else if (end && remaining) {
+      start(0);
+      setPaused(remaining);
+      persist(-remaining);
+    }
+  }
   const bar = !!(end || paused) && (
     <div className="timer row">
       <Timer size={18} />
@@ -121,17 +129,7 @@ export function useTimer() {
           : Math.floor(remaining / 60) + ':' + String(remaining % 60).padStart(2, '0')}
       </b>
       {!done && (
-        <button
-          aria-label={paused ? 'Resume timer' : 'Pause timer'}
-          onClick={() => {
-            if (paused) start(paused);
-            else {
-              start(0);
-              setPaused(remaining);
-              persist(-remaining);
-            }
-          }}
-        >
+        <button aria-label={paused ? 'Resume timer' : 'Pause timer'} onClick={togglePause}>
           {paused ? <Play /> : <Pause />}
         </button>
       )}
@@ -143,7 +141,7 @@ export function useTimer() {
       </button>
     </div>
   );
-  return { bar, start };
+  return { bar, start, togglePause, remaining, paused };
 }
 
 export function Orb({ active }: { active: boolean }) {
