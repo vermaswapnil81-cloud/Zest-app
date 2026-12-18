@@ -12,7 +12,8 @@
     "test:voice-setup": "node scripts/check-voice-setup.mjs",
     "test:wake-word": "node scripts/check-wake-word.mjs",
     "test:home": "node scripts/check-home.mjs",
-    "test:database": "node scripts/check-database.mjs"
+    "test:database": "node scripts/check-database.mjs",
+    "prebuild": "node scripts/check-live.mjs --round-trip"
   },
   "engines": {
     "node": ">=20.9.0"
