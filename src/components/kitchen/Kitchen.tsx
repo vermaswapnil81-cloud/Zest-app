@@ -147,6 +147,19 @@ export function Kitchen({
   useEffect(() => {
     if (!liveEnabled) void deviceStatus().then(setModelState);
   }, [liveEnabled]);
+  const liveOption = liveEnabled && (
+    <button
+      className="pill"
+      disabled={checkingMic}
+      onClick={() => {
+        voice.off();
+        setModal('Voice companion');
+      }}
+    >
+      <AudioLines />
+      Live AI conversation
+    </button>
+  );
   const aiChoice =
     liveEnabled || device ? (
       <label className="check">
@@ -1377,17 +1390,7 @@ export function Kitchen({
               <button className="pill" onClick={mic}>
                 {voice.enabled ? 'Turn off microphone' : 'Enable voice commands'}
               </button>
-              {liveEnabled && (
-                <button
-                  className="pill"
-                  onClick={() => {
-                    voice.off();
-                    setModal('Voice companion');
-                  }}
-                >
-                  Live AI conversation
-                </button>
-              )}
+              {liveOption}
               {userId ? (
                 <form action={signOut}>
                   <button className="text">Sign out</button>
@@ -1422,13 +1425,20 @@ export function Kitchen({
               </button>
               <MicCheck onBusy={setCheckingMic} />
               {aiChoice}
+              {liveOption}
               <small>
                 Try “Something with paneer”, “Start cooking”, “Next step” or “Set a timer for two
                 minutes”. After a pause, say “Hey Sira” with your command.
               </small>
             </>
           ) : modal === 'Voice companion' ? (
-            <RealtimePilot enabled={!!liveEnabled} onClose={close} />
+            <RealtimePilot
+              enabled={!!liveEnabled}
+              onClose={close}
+              dish={dish ?? suggested}
+              step={step}
+              servings={dish ? servings : count}
+            />
           ) : modal === 'Ask Sira' ? (
             <>
               {dish && (
@@ -1437,6 +1447,7 @@ export function Kitchen({
                 </b>
               )}
               {aiChoice}
+              {liveOption}
               <Conversation
                 turns={turns}
                 pending={voice.state === 'processing' ? voice.heard : ''}

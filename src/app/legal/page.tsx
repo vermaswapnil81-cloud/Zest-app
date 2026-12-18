@@ -17,7 +17,7 @@ export default function Page() {
       <p>
         Sira matches questions to recipes and cooking advice in this browser. On supported devices, optional on-device AI uses the
         browser’s model. Enabling OpenAI answers sends your question, up to three previous exchanges and the recipe context to OpenAI.
-        Live voice conversations share audio and messages with OpenAI.
+        Live voice conversations share audio, messages and the current recipe with OpenAI.
       </p>
       <p>
         Always verify ingredients, allergies, cross-contact and food safety independently. AI can make

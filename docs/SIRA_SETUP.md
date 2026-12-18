@@ -9,10 +9,10 @@ Browser microphone permission is requested only on the Enable microphone button.
 The optional WebRTC pilot uses the unified OpenAI Realtime calls endpoint; API key stays server-side and authenticated user UUID must be in the server-side test allowlist. It has voice, text-input, mute, interrupt, disconnect, a client-side five-minute limit and visibility cleanup. It intentionally has no app-state tools and cannot save preferences. Provider integration is untested until credentials are configured. Before public rollout, add durable per-user session quotas, server-side termination/cost controls, moderation, provider privacy review, and tests. Do not expose this paid endpoint broadly.
 Set production variables in Vercel, never in GitHub:
 - SIRA_REALTIME_ENABLED=true
-- OPENAI_API_KEY (sensitive server-only project key; API charges separate from ChatGPT)
+- OPENAI_API_KEY (sensitive server-only project key). The existing Vercel name OPEN_AI_KEY also works. Set one of these names. API usage is billed separately from ChatGPT.
 - SIRA_TEST_USER_IDS (comma-separated test user UUIDs from Supabase Auth)
 - SIRA_REALTIME_MODEL (optional supported realtime model; default gpt-realtime-mini)
-Only activate after the owner approves provider costs and sets spend controls. The browser cap is not a security or billing boundary. No API calls are made by default. 
+Only activate after the owner approves provider costs and sets spend controls. The browser cap is not a security or billing boundary. A production build checks model metadata with a configured key. The check sends no audio or prompts and does not establish paid quota. The private voice and cooking chat features require a signed-in, approved user and explicit opt-in. The server derives the recipe and current step from the catalog. A server instance accepts up to three voice connection attempts per minute per approved user. Run `npm run test:openai` to test access controls and context with local fixtures.
 References: https://developers.openai.com/api/docs/guides/realtime-webrtc ; https://developers.openai.com/api/docs/guides/realtime
 
 ## Verification checklist

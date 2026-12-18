@@ -1,6 +1,6 @@
 import { verifiedUser } from '@/lib/auth/server';
 import { authConfig } from '@/lib/auth/config';
-import { dishes, scaled } from '@/lib/recipes/catalog';
+import { recipeContext } from '@/lib/sira/recipe-context';
 import { openAIKey, voicePilotEnabled } from '@/lib/sira/config';
 const limits = new Map<string, number[]>();
 export async function POST(req: Request) {
@@ -36,20 +36,7 @@ export async function POST(req: Request) {
   const recent = (limits.get(id) ?? []).filter((t) => t > now - 60000);
   if (recent.length >= 8) return new Response(null, { status: 429 });
   limits.set(id, [...recent, now]);
-  const dish = dishes.find((d) => d.id === body.id);
-  const context = dish
-    ? {
-        recipe: dish.title,
-        ingredients: scaled(
-          dish,
-          Number.isInteger(body.servings) && body.servings >= 1 && body.servings <= 12
-            ? body.servings
-            : 2,
-        ),
-        steps: dish.steps,
-        current: dish.steps[Number(body.step)],
-      }
-    : null;
+  const context = recipeContext(body.id, body.servings, body.step);
   try {
     const res = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',

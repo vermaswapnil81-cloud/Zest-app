@@ -14,7 +14,8 @@
     "test:home": "node scripts/check-home.mjs",
     "test:database": "node scripts/check-database.mjs",
     "test:live": "node scripts/check-live.mjs --manual --round-trip",
-    "prebuild": "node scripts/check-model-access.mjs"
+    "prebuild": "node scripts/check-model-access.mjs",
+    "test:openai": "node scripts/check-openai.mjs"
   },
   "engines": {
     "node": ">=20.9.0"
