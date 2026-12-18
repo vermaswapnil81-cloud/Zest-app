@@ -16,7 +16,7 @@ async function run(){
  const admin=createClient(url,adminKey,opts)
  let ready=true
  for(const [table,columns] of [['profiles','id,display_name,onboarding_completed'],['user_preferences','user_id,confirmed'],['kitchens','user_id,data']]){
-  const check=await admin.from(table).select(columns,{head:true}).limit(0)
+  const check=await admin.from(table).select(columns).limit(0)
   log(table,check.status)
   ready&&=!check.error
  }

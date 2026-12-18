@@ -25,7 +25,7 @@
 .z-auth--figma .z-auth-footer p:last-child:not(:first-child) {font-size:15px;line-height:1.32;}
 .z-auth--figma .z-auth-link,.z-figma-setup .z-auth-link {font-size:15px;color:#2F2F2F;text-decoration:underline;text-underline-offset:3px;padding:8px 4px;min-height:44px;}
 .z-auth--figma .z-auth-footer a {color:#006da5;}
-.z-auth--figma .z-otp {font-size:24px;font-weight:700;letter-spacing:clamp(8px,3.5vw,15px);}
+.z-auth--figma .z-otp {font-size:24px;font-weight:700;letter-spacing:clamp(5px,2vw,10px);}
 .z-auth--figma[data-stage=code] .z-auth-heading {margin-bottom:42px;}
 .z-figma-setup {display:flex;flex-direction:column;gap:0;padding-top:calc(clamp(30px,7.6dvh,70px) + var(--safe-top));}
 .z-permission-orb {display:grid;place-items:center;margin:9px 0 42px;}

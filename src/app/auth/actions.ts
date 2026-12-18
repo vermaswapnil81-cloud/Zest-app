@@ -10,14 +10,15 @@ export async function requestCode(email: string, mode: 'signup'|'signin', name: 
   const client=await authClient();
   if (!client) return failure('Authentication has not been configured.');
   try {
-    const {error}=await client.auth.signInWithOtp({email:email.trim(),options:{shouldCreateUser:mode==='signup',...(mode==='signup'?{data:{display_name:name.trim()}}:{})}});
+    const {error}=await client.auth.signInWithOtp({email:email.trim(),options:{emailRedirectTo:authConfig()!.origin+'/auth/callback',shouldCreateUser:mode==='signup',...(mode==='signup'?{data:{display_name:name.trim()}}:{})}});
     // Generic response avoids revealing whether an address is registered. Provider enforces send limits.
-    if (error) return {ok:true};
+    if (error?.status === 429) return failure('Too many requests. Wait a minute before trying again.');
+    if (error && (!error.status || error.status>=500)) return failure('Email delivery is unavailable. Please try again later.');
     return {ok:true};
   } catch {return failure('Unable to connect. Please try again.');}
 }
 export async function verifyCode(email:string, token:string):Promise<AuthResult> {
-  if (!emailValid(email)||typeof token!=='string'||!/^\d{6}$/.test(token)) return failure('Enter a valid six-digit code.');
+  if (!emailValid(email)||typeof token!=='string'||!/^\d{6,8}$/.test(token)) return failure('Enter the code from your email.');
   const client=await authClient();
   if (!client) return failure('Authentication has not been configured.');
   try {
